@@ -21,7 +21,7 @@
 
 本项目 fork 自 [dnSpyEx](https://github.com/dnSpyEx/dnSpy)，继续传承 dnSpy 与 dnSpyEx 的遗产与精神。
 
-*用爱打造，源自 dnSpy 与 dnSpyEx。* ❤️
+*爱来自 dnSpy 与 dnSpyEx。* ❤️
 
 > dnSpyCE Community Edition 的版本号不一定与
 > [dnSpy](https://github.com/dnSpy/dnSpy) 或
