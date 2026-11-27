@@ -2,6 +2,11 @@
 
 **dnSpyCE (dnSpy Community Edition)** is a community-driven continuation of the well-known [dnSpy](https://github.com/dnSpy/dnSpy) project, which is a debugger and .NET assembly editor. You can use it to edit and debug assemblies even if you don't have any source code available.
 
+It is forked from [dnSpyEx](https://github.com/dnSpyEx/dnSpy), carrying forward the legacy and spirit of both dnSpy and dnSpyEx.
+
+*Made with love from dnSpy and dnSpyEx.* ❤️
+
+
 Main features:
 
 - Debug .NET and Unity assemblies
