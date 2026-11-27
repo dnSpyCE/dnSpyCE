@@ -15,6 +15,7 @@
     <Project Path="dnSpy/dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
     <Project Path="dnSpy/dnSpy.Decompiler/dnSpy.Decompiler.csproj" />
     <Project Path="dnSpy/dnSpy.Images/dnSpy.Images.csproj" />
+    <Project Path="dnSpy/dnSpy.Mcp/dnSpy.Mcp.csproj" />
     <Project Path="dnSpy/dnSpy/dnSpy.csproj" />
   </Folder>
   <Folder Name="/dnSpy/Roslyn/">
@@ -37,6 +38,7 @@
     <Project Path="Extensions/dnSpy.BamlDecompiler/dnSpy.BamlDecompiler.csproj" />
     <Project Path="Extensions/dnSpy.Scripting.Roslyn/dnSpy.Scripting.Roslyn.csproj" />
     <Project Path="Extensions/dnSpy.StringSearcher/dnSpy.StringSearcher.csproj" />
+    <Project Path="Extensions/dnSpy.Mcp.Extension/dnSpy.Mcp.Extension.csproj" />
   </Folder>
   <Folder Name="/Extensions/dnSpy.Debugger/">
     <Project Path="Extensions/dnSpy.Debugger/AppHostInfoGenerator/AppHostInfoGenerator.csproj" />

@@ -6,6 +6,8 @@
     <Copyright>$(DnSpyAssemblyCopyright)</Copyright>
     <Version>$(DnSpyAssemblyVersion)</Version>
     <InformationalVersion>$(DnSpyAssemblyInformationalVersion)</InformationalVersion>
+    <AssemblyTitle>dnSpyCE</AssemblyTitle>
+    <Product>dnSpyCE</Product>
 
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>..\..\dnSpy.snk</AssemblyOriginatorKeyFile>
@@ -69,6 +71,7 @@
 
   <ItemGroup>
     <Resource Include="Images\dnSpy.ico" />
+    <Resource Include="Images\about-logo.png" />
     <EmbeddedResource Include="LicenseInfo\CREDITS.txt" />
     <None Remove="app.config" Condition=" '$(IsDotNetFramework)' != 'true' " />
     <None Include="app.manifest" />

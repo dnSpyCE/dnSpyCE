@@ -241,6 +241,15 @@ namespace dnSpy.Decompiler.ILSpy.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Auto refactor code (experimental).
+        /// </summary>
+        public static string DecompilerSettings_AutoRefactorCode {
+            get {
+                return ResourceManager.GetString("DecompilerSettings_AutoRefactorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use increment and decrement operators.
         /// </summary>
         public static string DecompilerSettings_IntroduceIncrementAndDecrement {

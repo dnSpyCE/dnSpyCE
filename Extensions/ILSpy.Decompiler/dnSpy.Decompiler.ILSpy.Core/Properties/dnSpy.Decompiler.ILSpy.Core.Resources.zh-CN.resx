@@ -177,6 +177,9 @@
   <data name="DecompilerSettings_InsertParenthesesForReadability" xml:space="preserve">
     <value>插入括号以增强可读性</value>
   </data>
+  <data name="DecompilerSettings_AutoRefactorCode" xml:space="preserve">
+    <value>自动重构代码（实验性）</value>
+  </data>
   <data name="DecompilerSettings_IntroduceIncrementAndDecrement" xml:space="preserve">
     <value>使用增量和减量运算符</value>
   </data>

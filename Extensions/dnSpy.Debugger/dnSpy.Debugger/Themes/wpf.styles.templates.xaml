@@ -70,6 +70,11 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -80,6 +85,14 @@
                     <CheckBox Grid.Row="1" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.PreventManagedDebuggerDetection}" Content="System.Diagnostics.Debugger" />
                     <CheckBox Grid.Row="1" Grid.Column="1" Margin="5 5 0 0" IsChecked="{Binding Settings.AntiNtRaiseHardError}" Content="NtRaiseHardError" />
                     <CheckBox Grid.Row="2" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.AntiCloseHandle}" Content="CloseHandle" />
+                    <CheckBox Grid.Row="2" Grid.Column="1" Margin="5 5 0 0" IsChecked="{Binding Settings.AntiNtQueryInformationProcess}" Content="NtQueryInformationProcess (API only)" />
+                    <CheckBox Grid.Row="3" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.AntiNtSetInformationThread}" Content="NtSetInformationThread" />
+                    <CheckBox Grid.Row="3" Grid.Column="1" Margin="5 5 0 0" IsChecked="{Binding Settings.AntiOutputDebugString}" Content="OutputDebugString" />
+                    <CheckBox Grid.Row="4" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.AntiBlockInput}" Content="BlockInput" />
+                    <CheckBox Grid.Row="4" Grid.Column="1" Margin="5 5 0 0" IsChecked="{Binding Settings.AntiDebugActiveProcess}" Content="DebugActiveProcess" />
+                    <CheckBox Grid.Row="5" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.AntiParentProcessCheck}" Content="ParentProcess (explorer, API only)" />
+                    <CheckBox Grid.Row="6" Grid.Column="0" Margin="0 5 0 0" IsChecked="{Binding Settings.AntiPebFlags}" Content="PEB (BeingDebugged/NtGlobalFlag/Heap)" />
+                    <TextBlock Grid.Row="7" Grid.ColumnSpan="2" Margin="0 8 0 0" TextWrapping="Wrap" Text="(API only) 只伪造经由 API 返回的值。样本若用直接 syscall 读取内核数据（DebugPort / DebugObjectHandle / 真实父进程），用户态无法拦截；PEB 相关项不受此限制。" />
                 </Grid>
             </GroupBox>
             <CheckBox Grid.Row="1" Margin="0 5 0 0" IsChecked="{Binding Settings.PropertyEvalAndFunctionCalls}" Content="{x:Static p:dnSpy_Debugger_Resources.DbgSettings_PropertyEvalAndFunctionCalls}" />

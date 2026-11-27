@@ -177,6 +177,9 @@
   <data name="DecompilerSettings_InsertParenthesesForReadability" xml:space="preserve">
     <value>Insert parentheses for readability</value>
   </data>
+  <data name="DecompilerSettings_AutoRefactorCode" xml:space="preserve">
+    <value>Auto refactor code (experimental)</value>
+  </data>
   <data name="DecompilerSettings_IntroduceIncrementAndDecrement" xml:space="preserve">
     <value>Use increment and decrement operators</value>
   </data>

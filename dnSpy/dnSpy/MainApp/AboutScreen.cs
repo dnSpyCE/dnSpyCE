@@ -32,7 +32,6 @@ using dnSpy.Contracts.Decompiler;
 using dnSpy.Contracts.Documents.Tabs;
 using dnSpy.Contracts.Documents.Tabs.DocViewer;
 using dnSpy.Contracts.Extension;
-using dnSpy.Contracts.Menus;
 using dnSpy.Contracts.Settings;
 using dnSpy.Contracts.Text;
 using dnSpy.Documents.Tabs.DocViewer;
@@ -72,32 +71,6 @@ namespace dnSpy.MainApp {
 			if (content is AboutScreenDocumentTabContent)
 				return GUID_SerializedContent;
 			return null;
-		}
-	}
-
-	[ExportMenuItem(OwnerGuid = MenuConstants.APP_MENU_HELP_GUID, Header = "res:About_Menu", Group = MenuConstants.GROUP_APP_MENU_HELP_ABOUT, Order = 1000000)]
-	sealed class AboutScreenMenuItem : MenuItemBase {
-		readonly IDocumentViewerContentFactoryProvider documentViewerContentFactoryProvider;
-		readonly IDocumentTabService documentTabService;
-		readonly IAppWindow appWindow;
-		readonly IExtensionService extensionService;
-		readonly IUpdateService updateService;
-		readonly IContentType aboutContentType;
-
-		[ImportingConstructor]
-		AboutScreenMenuItem(IDocumentViewerContentFactoryProvider documentViewerContentFactoryProvider, IDocumentTabService documentTabService, IAppWindow appWindow, IExtensionService extensionService, IUpdateService updateService, IContentTypeRegistryService contentTypeRegistryService) {
-			this.documentViewerContentFactoryProvider = documentViewerContentFactoryProvider;
-			this.documentTabService = documentTabService;
-			this.appWindow = appWindow;
-			this.extensionService = extensionService;
-			this.updateService = updateService;
-			aboutContentType = contentTypeRegistryService.GetContentType(ContentTypes.AboutDnSpy);
-		}
-
-		public override void Execute(IMenuItemContext context) {
-			var tab = documentTabService.GetOrCreateActiveTab();
-			tab.Show(new AboutScreenDocumentTabContent(documentViewerContentFactoryProvider, appWindow, extensionService, updateService, aboutContentType), null, null);
-			documentTabService.SetFocus(tab);
 		}
 	}
 

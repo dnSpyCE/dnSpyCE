@@ -176,6 +176,7 @@ namespace dnSpy.Decompiler.ILSpy.Settings {
 			if (g.HexadecimalNumbers != d.HexadecimalNumbers) flags |= RefreshFlags.CSharp;
 			if (g.EmitCalliAsInvocationExpression != d.EmitCalliAsInvocationExpression) flags |= RefreshFlags.CSharp;
 			if (g.InsertParenthesesForReadability != d.InsertParenthesesForReadability) flags |= RefreshFlags.CSharp | RefreshFlags.VB;
+			if (g.AutoRefactorCode != d.AutoRefactorCode) flags |= RefreshFlags.CSharp;
 
 			if ((flags & RefreshFlags.ShowMember) != 0)
 				appRefreshSettings.Add(AppSettingsConstants.REFRESH_LANGUAGE_SHOWMEMBER);

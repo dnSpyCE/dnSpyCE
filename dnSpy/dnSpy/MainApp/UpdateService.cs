@@ -21,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -141,34 +142,53 @@ namespace dnSpy.MainApp {
 			try {
 				string result;
 				using (var client = new HttpClient(new HttpClientHandler { UseProxy = true, UseDefaultCredentials = true })) {
-					client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("dnSpyEx", currentVersion.ToString()));
+					client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("dnSpyCE", currentVersion.ToString()));
 
-					result = await client.GetStringAsync("https://api.github.com/repos/dnSpyEx/dnSpy/releases/latest");
+					result = await client.GetStringAsync("https://api.github.com/repos/dnSpyCE/dnSpyCE/releases");
 				}
 
 				using var doc = JsonDocument.Parse(result);
-				var root = doc.RootElement;
-				if (!root.TryGetProperty("tag_name", out var tagElement) || tagElement.ValueKind != JsonValueKind.String)
+				if (doc.RootElement.ValueKind != JsonValueKind.Array)
 					return null;
-				if (!root.TryGetProperty("html_url", out var urlElement) || urlElement.ValueKind != JsonValueKind.String)
-					return null;
+				foreach (var release in doc.RootElement.EnumerateArray()) {
+					if (release.TryGetProperty("draft", out var draftElement) && draftElement.ValueKind == JsonValueKind.True)
+						continue;
+					if (!release.TryGetProperty("tag_name", out var tagElement) || tagElement.ValueKind != JsonValueKind.String)
+						continue;
+					if (!release.TryGetProperty("html_url", out var urlElement) || urlElement.ValueKind != JsonValueKind.String)
+						continue;
 
-				string? tagName = tagElement.GetString();
-				string? htmlUrl = urlElement.GetString();
-				if (tagName is null || htmlUrl is null)
-					return null;
+					string? tagName = tagElement.GetString();
+					string? htmlUrl = urlElement.GetString();
+					if (tagName is null || htmlUrl is null)
+						continue;
 
-				if (tagName[0] == 'v')
-					tagName = tagName.Remove(0, 1);
-				if (Version.TryParse(tagName, out var version)) {
-					if (version.Revision == -1)
-						version = new Version(version.Major, version.Minor, version.Build, 0);
-					return new VersionInfo(version, htmlUrl);
+					if (TryParseVersion(tagName, out var version))
+						return new VersionInfo(version, htmlUrl);
 				}
 			}
 			catch {
 			}
 			return null;
+		}
+
+		static bool TryParseVersion(string tagName, [NotNullWhen(true)] out Version? version) {
+			tagName = tagName.Trim();
+			if (tagName.Length > 0 && (tagName[0] == 'v' || tagName[0] == 'V'))
+				tagName = tagName.Substring(1);
+			int index = tagName.IndexOf('-');
+			if (index >= 0)
+				tagName = tagName.Substring(0, index);
+			index = tagName.IndexOf('+');
+			if (index >= 0)
+				tagName = tagName.Substring(0, index);
+			if (Version.TryParse(tagName.Trim(), out version)) {
+				if (version.Revision == -1)
+					version = new Version(version.Major, version.Minor, version.Build, 0);
+				return true;
+			}
+			version = null;
+			return false;
 		}
 
 		public void MarkUpdateAsIgnored(Version version) {

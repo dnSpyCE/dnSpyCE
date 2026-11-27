@@ -233,6 +233,125 @@ namespace dnSpy.Debugger.Settings {
 		}
 		bool antiCloseHandle = true;
 
+		public override bool AntiNtQueryInformationProcess {
+			get {
+				lock (lockObj)
+					return antiNtQueryInformationProcess;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiNtQueryInformationProcess != value;
+					antiNtQueryInformationProcess = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiNtQueryInformationProcess));
+			}
+		}
+		bool antiNtQueryInformationProcess = true;
+
+		public override bool AntiNtSetInformationThread {
+			get {
+				lock (lockObj)
+					return antiNtSetInformationThread;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiNtSetInformationThread != value;
+					antiNtSetInformationThread = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiNtSetInformationThread));
+			}
+		}
+		bool antiNtSetInformationThread = true;
+
+		public override bool AntiOutputDebugString {
+			get {
+				lock (lockObj)
+					return antiOutputDebugString;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiOutputDebugString != value;
+					antiOutputDebugString = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiOutputDebugString));
+			}
+		}
+		bool antiOutputDebugString = true;
+
+		public override bool AntiBlockInput {
+			get {
+				lock (lockObj)
+					return antiBlockInput;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiBlockInput != value;
+					antiBlockInput = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiBlockInput));
+			}
+		}
+		bool antiBlockInput = true;
+
+		public override bool AntiDebugActiveProcess {
+			get {
+				lock (lockObj)
+					return antiDebugActiveProcess;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiDebugActiveProcess != value;
+					antiDebugActiveProcess = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiDebugActiveProcess));
+			}
+		}
+		bool antiDebugActiveProcess = true;
+
+		public override bool AntiParentProcessCheck {
+			get {
+				lock (lockObj)
+					return antiParentProcessCheck;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiParentProcessCheck != value;
+					antiParentProcessCheck = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiParentProcessCheck));
+			}
+		}
+		bool antiParentProcessCheck = true;
+
+		public override bool AntiPebFlags {
+			get {
+				lock (lockObj)
+					return antiPebFlags;
+			}
+			set {
+				bool modified;
+				lock (lockObj) {
+					modified = antiPebFlags != value;
+					antiPebFlags = value;
+				}
+				if (modified)
+					OnPropertyChanged(nameof(AntiPebFlags));
+			}
+		}
+		bool antiPebFlags = true;
+
 		public override bool IgnoreBreakInstructions {
 			get {
 				lock (lockObj)
@@ -724,6 +843,13 @@ namespace dnSpy.Debugger.Settings {
 			other.AntiCheckRemoteDebuggerPresent = AntiCheckRemoteDebuggerPresent;
 			other.AntiNtRaiseHardError = AntiNtRaiseHardError;
 			other.AntiCloseHandle = AntiCloseHandle;
+			other.AntiNtQueryInformationProcess = AntiNtQueryInformationProcess;
+			other.AntiNtSetInformationThread = AntiNtSetInformationThread;
+			other.AntiOutputDebugString = AntiOutputDebugString;
+			other.AntiBlockInput = AntiBlockInput;
+			other.AntiDebugActiveProcess = AntiDebugActiveProcess;
+			other.AntiParentProcessCheck = AntiParentProcessCheck;
+			other.AntiPebFlags = AntiPebFlags;
 			other.IgnoreBreakInstructions = IgnoreBreakInstructions;
 			other.BreakAllProcesses = BreakAllProcesses;
 			other.EnableManagedDebuggingAssistants = EnableManagedDebuggingAssistants;
@@ -780,6 +906,13 @@ namespace dnSpy.Debugger.Settings {
 			AntiCheckRemoteDebuggerPresent = sect.Attribute<bool?>(nameof(AntiCheckRemoteDebuggerPresent)) ?? AntiCheckRemoteDebuggerPresent;
 			AntiNtRaiseHardError = sect.Attribute<bool?>(nameof(AntiNtRaiseHardError)) ?? AntiNtRaiseHardError;
 			AntiCloseHandle = sect.Attribute<bool?>(nameof(AntiCloseHandle)) ?? AntiCloseHandle;
+			AntiNtQueryInformationProcess = sect.Attribute<bool?>(nameof(AntiNtQueryInformationProcess)) ?? AntiNtQueryInformationProcess;
+			AntiNtSetInformationThread = sect.Attribute<bool?>(nameof(AntiNtSetInformationThread)) ?? AntiNtSetInformationThread;
+			AntiOutputDebugString = sect.Attribute<bool?>(nameof(AntiOutputDebugString)) ?? AntiOutputDebugString;
+			AntiBlockInput = sect.Attribute<bool?>(nameof(AntiBlockInput)) ?? AntiBlockInput;
+			AntiDebugActiveProcess = sect.Attribute<bool?>(nameof(AntiDebugActiveProcess)) ?? AntiDebugActiveProcess;
+			AntiParentProcessCheck = sect.Attribute<bool?>(nameof(AntiParentProcessCheck)) ?? AntiParentProcessCheck;
+			AntiPebFlags = sect.Attribute<bool?>(nameof(AntiPebFlags)) ?? AntiPebFlags;
 			IgnoreBreakInstructions = sect.Attribute<bool?>(nameof(IgnoreBreakInstructions)) ?? IgnoreBreakInstructions;
 			BreakAllProcesses = sect.Attribute<bool?>(nameof(BreakAllProcesses)) ?? BreakAllProcesses;
 			EnableManagedDebuggingAssistants = sect.Attribute<bool?>(nameof(EnableManagedDebuggingAssistants)) ?? EnableManagedDebuggingAssistants;
@@ -825,6 +958,13 @@ namespace dnSpy.Debugger.Settings {
 			sect.Attribute(nameof(AntiCheckRemoteDebuggerPresent), AntiCheckRemoteDebuggerPresent);
 			sect.Attribute(nameof(AntiNtRaiseHardError), AntiNtRaiseHardError);
 			sect.Attribute(nameof(AntiCloseHandle), AntiCloseHandle);
+			sect.Attribute(nameof(AntiNtQueryInformationProcess), AntiNtQueryInformationProcess);
+			sect.Attribute(nameof(AntiNtSetInformationThread), AntiNtSetInformationThread);
+			sect.Attribute(nameof(AntiOutputDebugString), AntiOutputDebugString);
+			sect.Attribute(nameof(AntiBlockInput), AntiBlockInput);
+			sect.Attribute(nameof(AntiDebugActiveProcess), AntiDebugActiveProcess);
+			sect.Attribute(nameof(AntiParentProcessCheck), AntiParentProcessCheck);
+			sect.Attribute(nameof(AntiPebFlags), AntiPebFlags);
 			sect.Attribute(nameof(IgnoreBreakInstructions), IgnoreBreakInstructions);
 			sect.Attribute(nameof(BreakAllProcesses), BreakAllProcesses);
 			sect.Attribute(nameof(EnableManagedDebuggingAssistants), EnableManagedDebuggingAssistants);

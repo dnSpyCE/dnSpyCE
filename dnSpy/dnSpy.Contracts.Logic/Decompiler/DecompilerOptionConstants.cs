@@ -228,5 +228,10 @@ namespace dnSpy.Contracts.Decompiler {
 		public static readonly Guid InsertParenthesesForReadability_GUID = new Guid("F3F0DC5E-CC1E-4515-80D1-165383B33300");
 		/// <summary />
 		public static readonly string InsertParenthesesForReadability_NAME = "insert-parentheses-for-readability";
+
+		/// <summary />
+		public static readonly Guid AutoRefactorCode_GUID = new Guid("6B4E2C1A-8F3D-4A57-9C2E-1D0B7A5E9F31");
+		/// <summary />
+		public static readonly string AutoRefactorCode_NAME = "auto-refactor-code";
 	}
 }

@@ -23,9 +23,9 @@ using System.Security.Principal;
 
 namespace dnSpy.MainApp {
 	static class Constants {
-		public const string DnSpy = "dnSpy";
+		public const string DnSpy = "dnSpyCE";
 		// Used in filenames so must only have valid filename chars
-		public const string DnSpyFile = DnSpy;
+		public const string DnSpyFile = "dnSpy";
 
 		public static bool IsRunningAsAdministrator { get; }
 

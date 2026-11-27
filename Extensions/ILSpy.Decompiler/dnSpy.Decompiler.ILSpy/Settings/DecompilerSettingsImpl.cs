@@ -77,6 +77,7 @@ namespace dnSpy.Decompiler.ILSpy.Settings {
 			HexadecimalNumbers = sect.Attribute<bool?>(nameof(HexadecimalNumbers)) ?? HexadecimalNumbers;
 			EmitCalliAsInvocationExpression = sect.Attribute<bool?>(nameof(EmitCalliAsInvocationExpression)) ?? EmitCalliAsInvocationExpression;
 			InsertParenthesesForReadability = sect.Attribute<bool?>(nameof(InsertParenthesesForReadability)) ?? InsertParenthesesForReadability;
+			AutoRefactorCode = sect.Attribute<bool?>(nameof(AutoRefactorCode)) ?? AutoRefactorCode;
 			//TODO: CSharpFormattingOptions
 			disableSave = false;
 		}
@@ -129,6 +130,7 @@ namespace dnSpy.Decompiler.ILSpy.Settings {
 			sect.Attribute(nameof(HexadecimalNumbers), HexadecimalNumbers);
 			sect.Attribute(nameof(EmitCalliAsInvocationExpression), EmitCalliAsInvocationExpression);
 			sect.Attribute(nameof(InsertParenthesesForReadability), InsertParenthesesForReadability);
+			sect.Attribute(nameof(AutoRefactorCode), AutoRefactorCode);
 			//TODO: CSharpFormattingOptions
 		}
 	}

@@ -25,7 +25,7 @@ using dnSpy.Properties;
 
 namespace dnSpy.MainApp {
 	static class AboutHelpers {
-		public const string BASE_URL = @"https://github.com/dnSpyEx/dnSpy/";
+		public const string BASE_URL = @"https://github.com/dnSpyCE/dnSpyCE/";
 
 		public static void OpenWebPage(string url, IMessageBoxService messageBoxService) {
 			try {

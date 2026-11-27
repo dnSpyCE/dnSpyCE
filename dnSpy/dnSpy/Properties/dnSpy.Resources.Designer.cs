@@ -168,6 +168,15 @@ namespace dnSpy.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Contributors.
+        /// </summary>
+        public static string AboutSettings_Contributors {
+            get {
+                return ResourceManager.GetString("AboutSettings_Contributors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A new version of dnSpy is available: {0}, Do you want to open the download page?.
         /// </summary>
         public static string AboutScreen_NewUpdateAvailable {

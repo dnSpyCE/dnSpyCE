@@ -169,7 +169,7 @@
     <value>_Call Stack</value>
   </data>
   <data name="CallStack_MaxFramesExceeded" xml:space="preserve">
-    <value>È stato superato il numero massimo di stack frames supportato da dnSpy.</value>
+    <value>È stato superato il numero massimo di stack frames supportato da dnSpyCE.</value>
   </data>
   <data name="Column_Address" xml:space="preserve">
     <value>Indirizzo</value>
@@ -1519,7 +1519,7 @@
     <value>Cerca un processo</value>
   </data>
   <data name="DbgSettings_FocusDebuggerWhenProcessBreaks" xml:space="preserve">
-    <value>Porta dnSpy in primo piano quando il debug si interrompe</value>
+    <value>Porta dnSpyCE in primo piano quando il debug si interrompe</value>
   </data>
   <data name="Column_LoadModule" xml:space="preserve">
     <value>Carica</value>

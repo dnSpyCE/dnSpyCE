@@ -99,6 +99,41 @@ namespace dnSpy.Contracts.Debugger {
 		public abstract bool AntiCloseHandle { get; set; }
 
 		/// <summary>
+		/// true to patch NtQueryInformationProcess() so it can't be used to detect debuggers
+		/// </summary>
+		public abstract bool AntiNtQueryInformationProcess { get; set; }
+
+		/// <summary>
+		/// true to patch NtSetInformationThread() so ThreadHideFromDebugger can't be used
+		/// </summary>
+		public abstract bool AntiNtSetInformationThread { get; set; }
+
+		/// <summary>
+		/// true to patch OutputDebugStringA/W() so GetLastError() can't be used to detect debuggers
+		/// </summary>
+		public abstract bool AntiOutputDebugString { get; set; }
+
+		/// <summary>
+		/// true to patch BlockInput() so it can't be used to block keyboard and mouse input
+		/// </summary>
+		public abstract bool AntiBlockInput { get; set; }
+
+		/// <summary>
+		/// true to patch DebugActiveProcess() so it can't be used to detect debuggers
+		/// </summary>
+		public abstract bool AntiDebugActiveProcess { get; set; }
+
+		/// <summary>
+		/// true to make the debugged process think its parent process is explorer.exe
+		/// </summary>
+		public abstract bool AntiParentProcessCheck { get; set; }
+
+		/// <summary>
+		/// true to clear the PEB debug flags (BeingDebugged and NtGlobalFlag)
+		/// </summary>
+		public abstract bool AntiPebFlags { get; set; }
+
+		/// <summary>
 		/// true to ignore break instructions and <see cref="System.Diagnostics.Debugger.Break"/> method calls
 		/// </summary>
 		public abstract bool IgnoreBreakInstructions { get; set; }

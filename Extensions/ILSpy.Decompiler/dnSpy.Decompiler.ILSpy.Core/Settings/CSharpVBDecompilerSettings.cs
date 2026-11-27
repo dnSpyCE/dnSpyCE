@@ -238,6 +238,11 @@ namespace dnSpy.Decompiler.ILSpy.Core.Settings {
 				Description = dnSpy_Decompiler_ILSpy_Core_Resources.DecompilerSettings_InsertParenthesesForReadability,
 				Name = DecompilerOptionConstants.InsertParenthesesForReadability_NAME,
 			};
+			yield return new DecompilerOption<bool>(DecompilerOptionConstants.AutoRefactorCode_GUID,
+				() => decompilerSettings.AutoRefactorCode, a => decompilerSettings.AutoRefactorCode = a) {
+				Description = dnSpy_Decompiler_ILSpy_Core_Resources.DecompilerSettings_AutoRefactorCode,
+				Name = DecompilerOptionConstants.AutoRefactorCode_NAME,
+			};
 		}
 
 		string GetMemberOrder() =>

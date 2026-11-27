@@ -111,6 +111,65 @@ namespace dnSpy.Contracts.Decompiler {
 			return sb.ToString();
 		}
 
+		/// <summary>
+		/// Converts <paramref name="id"/> to a valid C# identifier by replacing invalid characters
+		/// with '_'. Compiler generated names such as <c>&lt;&gt;c__DisplayClass0_0</c> or
+		/// <c>CS$&lt;&gt;8__locals1</c> can't be compiled, so they must be sanitized before showing
+		/// the code to the C# editor (Edit Class / Edit Method).
+		/// </summary>
+		/// <param name="id">Identifier</param>
+		/// <returns></returns>
+		public static string ToValidIdentifier(string? id) {
+			if (string.IsNullOrEmpty(id))
+				return "_";
+
+			int i = 0;
+			for (; i < id.Length; i++) {
+				if (!IsValidCSharpIdentifierChar(id[i], i == 0))
+					break;
+			}
+			if (i == id.Length)
+				return id;
+
+			var sb = new StringBuilder(id.Length + 1);
+			if (i != 0)
+				sb.Append(id, 0, i);
+			for (; i < id.Length; i++) {
+				char c = id[i];
+				if (IsValidCSharpIdentifierChar(c, i == 0))
+					sb.Append(c);
+				else if (i == 0 && char.IsDigit(c))
+					sb.Append('_').Append(c);
+				else
+					sb.Append('_');
+			}
+			return sb.ToString();
+		}
+
+		static bool IsValidCSharpIdentifierChar(char c, bool first) {
+			if (c == '_')
+				return true;
+			switch (char.GetUnicodeCategory(c)) {
+			case UnicodeCategory.UppercaseLetter:
+			case UnicodeCategory.LowercaseLetter:
+			case UnicodeCategory.TitlecaseLetter:
+			case UnicodeCategory.ModifierLetter:
+			case UnicodeCategory.OtherLetter:
+			case UnicodeCategory.LetterNumber:
+				return true;
+
+			case UnicodeCategory.DecimalDigitNumber:
+			case UnicodeCategory.NonSpacingMark:
+			case UnicodeCategory.SpacingCombiningMark:
+			case UnicodeCategory.ConnectorPunctuation:
+			case UnicodeCategory.Format:
+				return !first;
+
+			default:
+				return false;
+			}
+		}
+
 		static bool IsValidChar(char c, bool allowSpaces) {
 			if (0x21 <= c && c <= 0x7E)
 				return true;

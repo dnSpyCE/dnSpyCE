@@ -1,4 +1,21 @@
-# dnSpyCE
+<p align="center">
+  <img src="images/logo.png" alt="dnSpyCE logo" width="160">
+</p>
+
+<h1 align="center">dnSpyCE</h1>
+
+<p align="center">
+  English | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/dnSpyCE/dnSpyCE/releases"><img src="https://img.shields.io/github/v/release/dnSpyCE/dnSpyCE?label=release&amp;color=blue" alt="Latest release"></a>
+  <a href="dnSpy/dnSpy/LicenseInfo/GPLv3.txt"><img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="License: GPLv3"></a>
+  <img src="https://img.shields.io/badge/platform-Windows-lightgrey.svg" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/.NET-Framework%20%7C%20.NET-512BD4.svg" alt=".NET Framework and .NET">
+  <a href="https://github.com/dnSpyCE/dnSpyCE/actions"><img src="https://github.com/dnSpyCE/dnSpyCE/workflows/GitHub%20CI/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/dnSpyCE/dnSpyCE/stargazers"><img src="https://img.shields.io/github/stars/dnSpyCE/dnSpyCE?style=social" alt="GitHub stars"></a>
+</p>
 
 **dnSpyCE (dnSpy Community Edition)** is a community-driven continuation of the well-known [dnSpy](https://github.com/dnSpy/dnSpy) project, which is a debugger and .NET assembly editor. You can use it to edit and debug assemblies even if you don't have any source code available.
 
@@ -113,7 +130,9 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 
 # Translating dnSpyCE
 
-dnSpyCE Has No Plans for Translation at This Time
+README translations: [English](README.md), [简体中文](README.zh-CN.md)
+
+The dnSpyCE application UI has no translation plans at this time.
 
 # Wiki
 
@@ -121,6 +140,17 @@ See the [Wiki](https://github.com/dnSpyCE/dnSpyCE/wiki) for build instructions a
 
 # License
 
-dnSpyCE is licensed under [GPLv3](dnSpy/dnSpy/LicenseInfo/GPLv3.txt).
+Based on [dnSpy](https://github.com/dnSpy/dnSpy) and [dnSpyEx](https://github.com/dnSpyEx/dnSpy).
+
+**dnSpy**  
+Copyright (C) 2014-2020 [de4dot@gmail.com](mailto:de4dot@gmail.com)
+
+**dnSpyEx**  
+Copyright (C) [elektrokilldev@protonmail.com](mailto:elektrokilldev@protonmail.com)
+
+**dnSpyCE modifications**  
+Copyright (C) 2026 [Anym0r2@iCloud.com](mailto:Anym0r2@iCloud.com)
+
+Licensed under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html).
 
 # [dnSpyCredits](dnSpy/dnSpy/LicenseInfo/CREDITS.txt)
