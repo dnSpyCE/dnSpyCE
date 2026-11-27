@@ -1,12 +1,14 @@
-# dnSpyEx
+# dnSpyCE
 
-dnSpyEx is an unofficial continuation of the [dnSpy](https://github.com/dnSpy/dnSpy) project which is a debugger and .NET assembly editor. You can use it to edit and debug assemblies even if you don't have any source code available. Main features:
+**dnSpyCE (dnSpy Community Edition)** is a community-driven continuation of the well-known [dnSpy](https://github.com/dnSpy/dnSpy) project, which is a debugger and .NET assembly editor. You can use it to edit and debug assemblies even if you don't have any source code available.
+
+Main features:
 
 - Debug .NET and Unity assemblies
 - Edit .NET and Unity assemblies
 - Light and dark themes
 
-See below for more features
+See below for more features.
 
 ![debug-animated](images/debug-animated.gif)
 
@@ -14,16 +16,17 @@ See below for more features
 
 ## Binaries
 
-Latest stable release: https://github.com/dnSpyEx/dnSpy/releases
+Latest stable release: https://github.com/dnSpyCE/dnSpyCE/releases
 
 If you like living on the edge you can use the latest "beta" builds from:
-[![](https://github.com/dnSpyEx/dnSpy/workflows/GitHub%20CI/badge.svg)](https://github.com/dnSpyEx/dnSpy/actions)
+
+[![GitHub CI](https://github.com/dnSpyCE/dnSpyCE/workflows/GitHub%20CI/badge.svg)](https://github.com/dnSpyCE/dnSpyCE/actions)
 
 ## Building
 
 ```PS
-git clone --recursive https://github.com/dnSpyEx/dnSpy.git
-cd dnSpy
+git clone --recursive https://github.com/dnSpyCE/dnSpyCE.git
+cd dnSpyCE
 # or dotnet build
 ./build.ps1 -NoMsbuild
 ```
@@ -47,7 +50,7 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 - Variables windows support evaluating C# / Visual Basic expressions
 - Dynamic modules can be debugged (but not dynamic methods due to CLR limitations)
 - Output window logs various debugging events, and it shows timestamps by default :)
-- Assemblies that decrypt themselves at runtime can be debugged, dnSpy will use the in-memory image. You can also force dnSpy to always use in-memory images instead of disk files.
+- Assemblies that decrypt themselves at runtime can be debugged, dnSpyCE will use the in-memory image. You can also force dnSpyCE to always use in-memory images instead of disk files.
 - Bypasses for common debugger detection techniques
 - Public API, you can write an extension or use the C# Interactive window to control the debugger
 
@@ -74,7 +77,7 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 - BAML decompiler and disassembler
 - Blue, light and dark themes (and a dark high contrast theme)
 - Bookmarks
-- C# Interactive window can be used to script dnSpy
+- C# Interactive window can be used to script dnSpyCE
 - Search assemblies for classes, methods, strings, etc
 - Analyze class and method usage, find callers, etc
 - Multiple tabs and tab groups
@@ -84,7 +87,7 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 - Code tooltips (C# and Visual Basic)
 - Export to project
 
-# List of other open source libraries used by dnSpy
+# List of other open source libraries used by dnSpyCE
 
 - [ILSpy decompiler engine](https://github.com/icsharpcode/ILSpy) (C# and Visual Basic decompilers)
 - [Roslyn](https://github.com/dotnet/roslyn) (C# and Visual Basic compilers)
@@ -95,16 +98,16 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) (JSON serializer & deserializer)
 - [NuGet.Configuration](https://github.com/NuGet/NuGet.Client) (NuGet configuration file reader)
 
-# Translating dnSpy
+# Translating dnSpyCE
 
 [Click here](https://crowdin.com/project/dnspy) if you want to help with translating dnSpy to your native language.
 
 # Wiki
 
-See the [Wiki](https://github.com/dnSpyEx/dnSpy/wiki) for build instructions and other documentation.
+See the [Wiki](https://github.com/dnSpyCE/dnSpyCE/wiki) for build instructions and other documentation.
 
 # License
 
-dnSpy is licensed under [GPLv3](dnSpy/dnSpy/LicenseInfo/GPLv3.txt).
+dnSpyCE is licensed under [GPLv3](dnSpy/dnSpy/LicenseInfo/GPLv3.txt).
 
 # [Credits](dnSpy/dnSpy/LicenseInfo/CREDITS.txt)
