@@ -100,7 +100,7 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 
 # Translating dnSpyCE
 
-[Click here](https://crowdin.com/project/dnspy) if you want to help with translating dnSpy to your native language.
+dnSpyCE Has No Plans for Translation at This Time
 
 # Wiki
 
