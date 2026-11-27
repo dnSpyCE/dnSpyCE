@@ -45,6 +45,6 @@ body:
     id: added-context
     attributes:
       label: Additional Context
-      description: Any other information that may help fix the issue goes here. This includes any files required to reproduce this issue. If you are not comfortable with uploading a file to GitHub, please send it to elektrokilldev@protonmail.com with the issue number in the title of the email!
+      description: Any other information that may help fix the issue goes here. This includes any files required to reproduce this issue. If you are not comfortable with uploading a file to GitHub, please send it to Anym0r2@iCloud.com with the issue number in the title of the email!
     validations:
       required: false
