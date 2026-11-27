@@ -113,6 +113,6 @@ See the [Wiki](https://github.com/dnSpyCE/dnSpyCE/wiki) for build instructions a
 
 # License
 
-dnSpyCE is licensed under [GPLv3](dnSpyCE/dnSpyCE/LicenseInfo/GPLv3.txt).
+dnSpyCE is licensed under [GPLv3](dnSpy/dnSpy/LicenseInfo/GPLv3.txt).
 
 # [dnSpyCredits](dnSpy/dnSpy/LicenseInfo/CREDITS.txt)
