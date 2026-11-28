@@ -145,7 +145,7 @@ Based on [dnSpy](https://github.com/dnSpy/dnSpy) and [dnSpyEx](https://github.co
 **dnSpy**  
 Copyright (C) 2014-2020 [de4dot@gmail.com](mailto:de4dot@gmail.com)
 
-**dnSpyEx**  
+**dnSpyEx modifications**  
 Copyright (C) [elektrokilldev@protonmail.com](mailto:elektrokilldev@protonmail.com)
 
 **dnSpyCE modifications**  
