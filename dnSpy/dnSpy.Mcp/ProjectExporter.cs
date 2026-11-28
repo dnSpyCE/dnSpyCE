@@ -37,7 +37,7 @@ namespace dnSpy.Mcp {
 	/// Exports a loaded assembly as a compilable C# project (one file per type).
 	/// </summary>
 	public static class ProjectExporter {
-		public static ProjectExportResult Export(IAssemblyProvider session, LoadedAssembly assembly, string outputDirectory, bool includeResources) {
+		public static ProjectExportResult Export(IAssemblyProvider session, LoadedAssembly assembly, string outputDirectory, bool includeResources, bool autoRefactor = false) {
 			if (session is null)
 				throw new ArgumentNullException(nameof(session));
 			if (assembly is null)
@@ -53,6 +53,11 @@ namespace dnSpy.Mcp {
 
 			var result = new ProjectExportResult();
 			var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			// The export has its own switch: only enable AutoRefactorCode for this export when asked.
+			IDisposable? autoRefactorScope = null;
+			if (autoRefactor && session is AssemblySession assemblySession)
+				autoRefactorScope = assemblySession.EnableAutoRefactorCodeTemporarily();
+			try {
 			var module = assembly.Module;
 			foreach (var type in module.GetTypes()) {
 				if (type.IsGlobalModuleType || type.IsNested)
@@ -108,7 +113,11 @@ namespace dnSpy.Mcp {
 			catch (Exception ex) {
 				throw new McpToolException(McpErrorCode.IoError, "Couldn't write '" + projectFile + "': " + ex.Message, ex);
 			}
-			return result;
+				return result;
+			}
+			finally {
+				autoRefactorScope?.Dispose();
+			}
 		}
 
 		static string CreateProjectXml(bool includeResources) {

@@ -71,13 +71,15 @@ namespace dnSpy.Mcp {
 				Schema(new JObject {
 					["assembly"] = AssemblyProp(),
 					["output_directory"] = Prop("string", "Destination directory."),
-					["include_resources"] = BoolProp("Also export embedded resources. Default: false.")
+					["include_resources"] = BoolProp("Also export embedded resources. Default: false."),
+					["auto_refactor"] = BoolProp("Enable AutoRefactorCode for this export only (emits closure types, array initializers, enum casts so the project compiles). Default: false.")
 				}, "output_directory"),
 				args => {
 					var assembly = session.Get(OptString(args, "assembly"));
 					var directory = ReqString(args, "output_directory");
 					bool includeResources = OptBool(args, "include_resources", false);
-					var result = ProjectExporter.Export(session, assembly, directory, includeResources);
+					bool autoRefactor = OptBool(args, "auto_refactor", false);
+					var result = ProjectExporter.Export(session, assembly, directory, includeResources, autoRefactor);
 					var sb = new StringBuilder();
 					sb.AppendLine("Project: " + result.ProjectFile);
 					sb.AppendLine("Type files: " + result.TypeFiles.ToString(CultureInfo.InvariantCulture));

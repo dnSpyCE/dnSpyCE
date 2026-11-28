@@ -263,7 +263,48 @@ namespace dnSpy.Mcp {
 				"Build dnSpy.Mcp or copy it next to dnSpy.Mcp.exe.");
 		}
 
-		public string Decompile(object member, string? language) {			var lang = GetDecompiler(language);
+		/// <summary>
+		/// Temporarily enables AutoRefactorCode on all decompiler settings and restores
+		/// the previous values when the returned object is disposed.
+		/// </summary>
+		public IDisposable EnableAutoRefactorCodeTemporarily() {
+			var restore = new List<Action>();
+			foreach (var lang in Languages) {
+				try {
+					object? settings = lang.GetType().GetProperty("Settings")?.GetValue(lang);
+					// CSharpVBDecompilerSettings wraps the real DecompilerSettings.
+					settings = settings?.GetType().GetProperty("Settings")?.GetValue(settings) ?? settings;
+					var prop = settings?.GetType().GetProperty("AutoRefactorCode");
+					if (prop is null || !prop.CanWrite)
+						continue;
+					object? oldValue = prop.GetValue(settings);
+					prop.SetValue(settings, true);
+					var capturedProp = prop;
+					var capturedSettings = settings;
+					restore.Add(() => capturedProp.SetValue(capturedSettings, oldValue));
+				}
+				catch {
+				}
+			}
+			return new RestoreSettings(restore);
+		}
+
+		sealed class RestoreSettings : IDisposable {
+			readonly List<Action> restore;
+			public RestoreSettings(List<Action> restore) => this.restore = restore;
+			public void Dispose() {
+				for (int i = restore.Count - 1; i >= 0; i--) {
+					try {
+						restore[i]();
+					}
+					catch {
+					}
+				}
+			}
+		}
+
+		public string Decompile(object member, string? language) {
+			var lang = GetDecompiler(language);
 			var sw = new StringWriter();
 			var output = new TextWriterDecompilerOutput(sw, new Indenter(4, 4, true));
 			var ctx = new DecompilationContext();
