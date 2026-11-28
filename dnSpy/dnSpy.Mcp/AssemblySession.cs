@@ -263,8 +263,24 @@ namespace dnSpy.Mcp {
 				"Build dnSpy.Mcp or copy it next to dnSpy.Mcp.exe.");
 		}
 
-		public string Decompile(object member, string? language) {
-			var lang = GetDecompiler(language);
+		/// <summary>
+		/// Enables the experimental AutoRefactorCode setting. It makes the decompiler emit
+		/// compiler generated closure types instead of hiding them, so exported projects compile.
+		/// </summary>
+		public void EnableAutoRefactorCode() {
+			foreach (var lang in Languages) {
+				try {
+					object? settings = lang.GetType().GetProperty("Settings")?.GetValue(lang);
+					// CSharpVBDecompilerSettings wraps the real DecompilerSettings.
+					settings = settings?.GetType().GetProperty("Settings")?.GetValue(settings) ?? settings;
+					settings?.GetType().GetProperty("AutoRefactorCode")?.SetValue(settings, true);
+				}
+				catch {
+				}
+			}
+		}
+
+		public string Decompile(object member, string? language) {			var lang = GetDecompiler(language);
 			var sw = new StringWriter();
 			var output = new TextWriterDecompilerOutput(sw, new Indenter(4, 4, true));
 			var ctx = new DecompilationContext();
