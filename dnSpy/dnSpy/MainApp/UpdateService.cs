@@ -140,22 +140,48 @@ namespace dnSpy.MainApp {
 
 		static async Task<VersionInfo?> TryGetLatestVersionAsync() {
 			try {
-				string result;
 				using (var client = new HttpClient(new HttpClientHandler { UseProxy = true, UseDefaultCredentials = true })) {
+					client.Timeout = TimeSpan.FromSeconds(20);
 					client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("dnSpyCE", currentVersion.ToString()));
+					client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 
-					result = await client.GetStringAsync("https://api.github.com/repos/dnSpyCE/dnSpyCE/releases");
+					// Some repos only publish tags, and a brand new repo has no releases at all.
+					try {
+						var info = ParseNewestTag(await client.GetStringAsync("https://api.github.com/repos/dnSpyCE/dnSpyCE/releases"), isReleaseList: true);
+						if (info is not null)
+							return info;
+					}
+					catch {
+					}
+					try {
+						return ParseNewestTag(await client.GetStringAsync("https://api.github.com/repos/dnSpyCE/dnSpyCE/tags"), isReleaseList: false);
+					}
+					catch {
+					}
 				}
+			}
+			catch {
+			}
+			return null;
+		}
 
-				using var doc = JsonDocument.Parse(result);
-				if (doc.RootElement.ValueKind != JsonValueKind.Array)
-					return null;
-				foreach (var release in doc.RootElement.EnumerateArray()) {
-					if (release.TryGetProperty("draft", out var draftElement) && draftElement.ValueKind == JsonValueKind.True)
+		/// <summary>
+		/// Returns the newest version found in a GitHub releases array or tags array.
+		/// Releases use <c>tag_name</c>/<c>html_url</c>, tags use <c>name</c>.
+		/// </summary>
+		static VersionInfo? ParseNewestTag(string json, bool isReleaseList) {
+			using var doc = JsonDocument.Parse(json);
+			if (doc.RootElement.ValueKind != JsonValueKind.Array)
+				return null;
+			foreach (var item in doc.RootElement.EnumerateArray()) {
+				if (item.ValueKind != JsonValueKind.Object)
+					continue;
+				if (isReleaseList) {
+					if (item.TryGetProperty("draft", out var draftElement) && draftElement.ValueKind == JsonValueKind.True)
 						continue;
-					if (!release.TryGetProperty("tag_name", out var tagElement) || tagElement.ValueKind != JsonValueKind.String)
+					if (!item.TryGetProperty("tag_name", out var tagElement) || tagElement.ValueKind != JsonValueKind.String)
 						continue;
-					if (!release.TryGetProperty("html_url", out var urlElement) || urlElement.ValueKind != JsonValueKind.String)
+					if (!item.TryGetProperty("html_url", out var urlElement) || urlElement.ValueKind != JsonValueKind.String)
 						continue;
 
 					string? tagName = tagElement.GetString();
@@ -166,8 +192,15 @@ namespace dnSpy.MainApp {
 					if (TryParseVersion(tagName, out var version))
 						return new VersionInfo(version, htmlUrl);
 				}
-			}
-			catch {
+				else {
+					if (!item.TryGetProperty("name", out var nameElement) || nameElement.ValueKind != JsonValueKind.String)
+						continue;
+					string? tagName = nameElement.GetString();
+					if (tagName is null)
+						continue;
+					if (TryParseVersion(tagName, out var version))
+						return new VersionInfo(version, "https://github.com/dnSpyCE/dnSpyCE/releases/tag/" + Uri.EscapeDataString(tagName));
+				}
 			}
 			return null;
 		}
