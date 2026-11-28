@@ -53,9 +53,6 @@ namespace dnSpy.Mcp {
 
 			var result = new ProjectExportResult();
 			var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			// Exported projects are meant to compile, so don't hide closure types.
-			if (session is AssemblySession assemblySession)
-				assemblySession.EnableAutoRefactorCode();
 			var module = assembly.Module;
 			foreach (var type in module.GetTypes()) {
 				if (type.IsGlobalModuleType || type.IsNested)
