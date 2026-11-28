@@ -20,8 +20,9 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -166,21 +167,25 @@ namespace dnSpy.Mcp {
 			stdout.Flush();
 		}
 
+		static readonly HttpClient httpClient = CreateHttpClient();
+
+		static HttpClient CreateHttpClient() {
+			// The GUI endpoint is always localhost; never use a system proxy.
+			var handler = new HttpClientHandler {
+				UseProxy = false,
+				AllowAutoRedirect = true
+			};
+			return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+		}
+
 		static string? Post(string url, string body, int timeoutMs) {
-			var request = (HttpWebRequest)WebRequest.Create(url);
-			request.Method = "POST";
-			request.ContentType = "application/json";
-			request.Accept = "application/json";
-			request.Timeout = timeoutMs;
-			request.ReadWriteTimeout = timeoutMs;
-			request.Proxy = null;
-			var bytes = Encoding.UTF8.GetBytes(body);
-			request.ContentLength = bytes.Length;
-			using (var stream = request.GetRequestStream())
-				stream.Write(bytes, 0, bytes.Length);
-			using (var response = (HttpWebResponse)request.GetResponse())
-			using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
-				return reader.ReadToEnd();
+			using (var cts = new CancellationTokenSource(timeoutMs))
+			using (var content = new StringContent(body, Encoding.UTF8, "application/json")) {
+				using (var response = httpClient.PostAsync(url, content, cts.Token).GetAwaiter().GetResult()) {
+					response.EnsureSuccessStatusCode();
+					return response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+				}
+			}
 		}
 	}
 }

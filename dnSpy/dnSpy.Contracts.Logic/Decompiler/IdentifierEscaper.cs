@@ -120,7 +120,7 @@ namespace dnSpy.Contracts.Decompiler {
 		/// <param name="id">Identifier</param>
 		/// <returns></returns>
 		public static string ToValidIdentifier(string? id) {
-			if (string.IsNullOrEmpty(id))
+			if (id is null || id.Length == 0)
 				return "_";
 
 			int i = 0;
