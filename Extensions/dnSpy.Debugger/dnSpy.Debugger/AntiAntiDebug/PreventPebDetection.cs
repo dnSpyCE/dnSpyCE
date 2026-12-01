@@ -45,6 +45,27 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 			var process = e.Process;
 			if (process.OperatingSystem != DbgOperatingSystem.Windows)
 				return;
+
+			// Don't touch the process memory from MessageProcessCreated. At this point the engine
+			// is still starting the process and doing (slow) ReadMemory/WriteMemory on the debug
+			// message thread prevents the later module-load / breakpoint-binding events from
+			// being processed, so every breakpoint stays unbound ("will not currently be hit").
+			// Wait until the process has really stopped for the first time.
+			if (process.IsRunning) {
+				EventHandler? handler = null;
+				handler = (s, e2) => {
+					if (process.IsRunning)
+						return;
+					process.IsRunningChanged -= handler;
+					ClearPebFlags(process);
+				};
+				process.IsRunningChanged += handler;
+			}
+			else
+				ClearPebFlags(process);
+		}
+
+		void ClearPebFlags(DbgProcess process) {
 			try {
 				if (!PebDebugFlags.Clear(process))
 					process.DbgManager.WriteMessage($"Couldn't clear PEB debug flags (pid={process.Id})");
@@ -170,14 +191,14 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 
 			// PEB.ProcessHeap: clear the debug flags of the default heap (needed when attaching
 			// to a process that was created before the debugger was attached).
+			// NOTE: Don't walk every heap (PEB.ProcessHeaps) and patch heap headers. That runs
+			// while the process is still initializing and a wrong heap layout / offset corrupts
+			// the heap, which crashes the debuggee and makes every breakpoint unbound
+			// ("the breakpoint will not currently be hit").
 			int processHeapOffset = is32 ? PEB_PROCESS_HEAP_OFFSET_X86 : PEB_PROCESS_HEAP_OFFSET_X64;
-			if (!TryReadPointer(process, peb + (ulong)processHeapOffset, is32, out ulong heap))
-				return false;
-			ClearHeapFlags(process, heap, is32);
+			if (TryReadPointer(process, peb + (ulong)processHeapOffset, is32, out ulong heap))
+				ClearHeapFlags(process, heap, is32);
 
-			// All heaps: the other heaps (created after the process started) also have the debug
-			// flags set when the process was created with a debugger.
-			ClearAllHeaps(process, peb, is32);
 			return true;
 		}
 

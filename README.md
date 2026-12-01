@@ -130,8 +130,6 @@ To debug Unity games, you need this repo too: https://github.com/dnSpyEx/dnSpy-U
 
 # Translating dnSpyCE
 
-README translations: [English](README.md), [简体中文](README.zh-CN.md)
-
 The dnSpyCE application UI has no translation plans at this time.
 
 # Wiki
@@ -145,7 +143,7 @@ Based on [dnSpy](https://github.com/dnSpy/dnSpy) and [dnSpyEx](https://github.co
 **dnSpy**  
 Copyright (C) 2014-2020 [de4dot@gmail.com](mailto:de4dot@gmail.com)
 
-**dnSpyEx**  
+**dnSpyEx modifications**  
 Copyright (C) [elektrokilldev@protonmail.com](mailto:elektrokilldev@protonmail.com)
 
 **dnSpyCE modifications**  

@@ -248,7 +248,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiNtQueryInformationProcess));
 			}
 		}
-		bool antiNtQueryInformationProcess = true;
+		bool antiNtQueryInformationProcess;
 
 		public override bool AntiNtSetInformationThread {
 			get {
@@ -265,7 +265,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiNtSetInformationThread));
 			}
 		}
-		bool antiNtSetInformationThread = true;
+		bool antiNtSetInformationThread;
 
 		public override bool AntiOutputDebugString {
 			get {
@@ -282,7 +282,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiOutputDebugString));
 			}
 		}
-		bool antiOutputDebugString = true;
+		bool antiOutputDebugString;
 
 		public override bool AntiBlockInput {
 			get {
@@ -299,7 +299,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiBlockInput));
 			}
 		}
-		bool antiBlockInput = true;
+		bool antiBlockInput;
 
 		public override bool AntiDebugActiveProcess {
 			get {
@@ -316,7 +316,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiDebugActiveProcess));
 			}
 		}
-		bool antiDebugActiveProcess = true;
+		bool antiDebugActiveProcess;
 
 		public override bool AntiParentProcessCheck {
 			get {
@@ -333,7 +333,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiParentProcessCheck));
 			}
 		}
-		bool antiParentProcessCheck = true;
+		bool antiParentProcessCheck;
 
 		public override bool AntiPebFlags {
 			get {
@@ -350,7 +350,7 @@ namespace dnSpy.Debugger.Settings {
 					OnPropertyChanged(nameof(AntiPebFlags));
 			}
 		}
-		bool antiPebFlags = true;
+		bool antiPebFlags;
 
 		public override bool IgnoreBreakInstructions {
 			get {

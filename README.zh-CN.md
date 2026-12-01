@@ -130,8 +130,6 @@ cd dnSpyCE
 
 # 翻译 dnSpyCE
 
-README 翻译：[English](README.md)、[简体中文](README.zh-CN.md)
-
 dnSpyCE 程序界面目前暂无翻译计划。
 
 # Wiki
@@ -145,7 +143,7 @@ dnSpyCE 程序界面目前暂无翻译计划。
 **dnSpy**
 Copyright (C) 2014-2020 [de4dot@gmail.com](mailto:de4dot@gmail.com)
 
-**dnSpyEx**
+**dnSpyEx modifications**
 Copyright (C) [elektrokilldev@protonmail.com](mailto:elektrokilldev@protonmail.com)
 
 **dnSpyCE modifications**

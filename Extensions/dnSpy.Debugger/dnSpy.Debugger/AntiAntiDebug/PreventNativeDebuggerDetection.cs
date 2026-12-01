@@ -87,26 +87,40 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 
 			var hookedFuncs = new HashSet<(string dll, string function)>();
 			var errors = new List<string>();
-			using (var context = new DbgNativeFunctionHookContextImpl(process)) {
-				foreach (var lz in hooks) {
-					var id = (lz.Metadata.Dll, lz.Metadata.Function);
-					if (hookedFuncs.Contains(id))
-						continue;
+			foreach (var lz in hooks) {
+				var id = (lz.Metadata.Dll, lz.Metadata.Function);
+				if (hookedFuncs.Contains(id))
+					continue;
+
+				// Every hook gets its own context. A hook registers the function-entry patch
+				// before it has generated the code that the patch jumps to. If the hook fails
+				// half-way and we still committed its patches, the target process would jump
+				// to a zero-filled code block and crash, which also breaks all breakpoints.
+				// Writing only on success means a broken hook is rolled back completely.
+				DbgNativeFunctionHookContextImpl? context = null;
+				string? errorMessage = null;
+				try {
+					context = new DbgNativeFunctionHookContextImpl(process);
 					if (!lz.Value.IsEnabled(context))
 						continue;
 					hookedFuncs.Add(id);
-					string? errorMessage = null;
-					try {
-						lz.Value.Hook(context, out errorMessage);
-					}
-					catch (DbgHookException ex) {
-						errorMessage = ex.Message ?? "???";
-					}
-					if (errorMessage is not null)
-						errors.Add($"{lz.Metadata.Dll}!{lz.Metadata.Function}: {errorMessage}");
+					lz.Value.Hook(context, out errorMessage);
+					if (errorMessage is null)
+						context.Write();
 				}
-
-				context.Write();
+				catch (DbgHookException ex) {
+					errorMessage = ex.Message ?? "???";
+				}
+				catch (Exception ex) {
+					// Never let a broken hook kill the debug message listener thread,
+					// that would break all breakpoints of the session
+					errorMessage = ex.GetType().Name + ": " + ex.Message;
+				}
+				finally {
+					context?.Dispose();
+				}
+				if (errorMessage is not null)
+					errors.Add($"{lz.Metadata.Dll}!{lz.Metadata.Function}: {errorMessage}");
 			}
 			if (errors.Count != 0) {
 				var msg = "Couldn't patch debugger detection functions:\n\t" + string.Join("\n\t", errors.ToArray());

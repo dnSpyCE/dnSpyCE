@@ -36,13 +36,19 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 		[ImportingConstructor]
 		public NtQueryInformationProcessHook(DebuggerSettings debuggerSettings) => this.debuggerSettings = debuggerSettings;
 
+		// NOTE: AntiPebFlags is intentionally NOT handled here. PEB flags are cleared directly in
+		// memory by PreventPebDetection, which doesn't require patching ntdll. Patching
+		// NtQueryInformationProcess for the PEB case is redundant and any problem in the generated
+		// trampoline crashes the debuggee while it's starting, which leaves all breakpoints unbound
+		// ("the breakpoint will not currently be hit").
 		public bool IsEnabled(DbgNativeFunctionHookContext context) =>
-			debuggerSettings.AntiNtQueryInformationProcess || debuggerSettings.AntiParentProcessCheck || debuggerSettings.AntiPebFlags;
+			debuggerSettings.AntiNtQueryInformationProcess || debuggerSettings.AntiParentProcessCheck;
 
 		public void Hook(DbgNativeFunctionHookContext context, out string? errorMessage) {
 			bool antiDebug = debuggerSettings.AntiNtQueryInformationProcess;
 			bool spoofParent = debuggerSettings.AntiParentProcessCheck;
-			bool antiPeb = debuggerSettings.AntiPebFlags;
+			// PEB flags are cleared by PreventPebDetection, never by this hook
+			bool antiPeb = false;
 			int explorerPid = spoofParent ? GetExplorerProcessId() : 0;
 			if (spoofParent && explorerPid == 0)
 				spoofParent = false;
@@ -190,10 +196,13 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 				if (antiPeb) {
 					c.mov(edx, __dword_ptr[ecx + PEB_BASE_OFFSET_X86]);
 					c.test(edx, edx);
-					c.je(skipPeb);
+					// When spoofParent is disabled, the skipPeb target is the same instruction
+					// as done0, and Iced only allows one label per instruction
+					c.je(spoofParent ? skipPeb : done0);
 					c.mov(__byte_ptr[edx + PEB_BEING_DEBUGGED_OFFSET], 0);
 					c.and(__dword_ptr[edx + PEB_NTGLOBALFLAG_OFFSET_X86], NTGLOBALFLAG_DEBUG_MASK);
-					c.Label(ref skipPeb);
+					if (spoofParent)
+						c.Label(ref skipPeb);
 				}
 
 				if (spoofParent) {
@@ -320,10 +329,13 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 				if (antiPeb) {
 					c.mov(rdx, __qword_ptr[rcx + PEB_BASE_OFFSET_X64]);
 					c.test(rdx, rdx);
-					c.je(skipPeb);
+					// When spoofParent is disabled, the skipPeb target is the same instruction
+					// as done0, and Iced only allows one label per instruction
+					c.je(spoofParent ? skipPeb : done0);
 					c.mov(__byte_ptr[rdx + PEB_BEING_DEBUGGED_OFFSET], 0);
 					c.and(__dword_ptr[rdx + PEB_NTGLOBALFLAG_OFFSET_X64], NTGLOBALFLAG_DEBUG_MASK);
-					c.Label(ref skipPeb);
+					if (spoofParent)
+						c.Label(ref skipPeb);
 				}
 
 				if (spoofParent) {
