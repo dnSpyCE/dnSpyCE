@@ -23,6 +23,8 @@ It is forked from [dnSpyEx](https://github.com/dnSpyEx/dnSpy), carrying forward 
 
 *Made with love from dnSpy and dnSpyEx.* ❤️
 
+* QQ Group 544494889 [Link](https://qm.qq.com/q/z7c6DWzQME) 
+
 > The version numbers of dnSpyCE Community Edition do not necessarily
 > correspond to those of [dnSpy](https://github.com/dnSpy/dnSpy) or
 > [dnSpyEx](https://github.com/dnSpyEx/dnSpy).
