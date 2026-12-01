@@ -41,16 +41,55 @@ jobs:
       - name: Build dnSpy (${{matrix.platform}})
         run: .\build.ps1 ${{matrix.platform}}
 
+      - name: Read version
+        run: |
+          $ver = ([regex]'<DnSpyAssemblyInformationalVersion>([^<]+)<').Match((Get-Content DnSpyCommon.props -Raw)).Groups[1].Value
+          "VERSION=$ver" >> $env:GITHUB_ENV
+          "ZIPNAME=dnSpyCE-$ver-${{matrix.package-name}}.zip" >> $env:GITHUB_ENV
+
       - name: Create output directory
-        run: New-Item -ItemType Directory -Path C:\builtfiles\dnSpy-${{matrix.platform}} -Force > $null
+        run: New-Item -ItemType Directory -Path C:\builtfiles -Force > $null
         continue-on-error: true
 
-      - name:  Copy release files for upload
-        run: Copy-Item -Path dnSpy\dnSpy\bin\Release\${{matrix.build-dir}}\* -Destination C:\builtfiles\dnSpy-${{matrix.platform}} -Recurse
+      - name: Create release zip
+        run: Compress-Archive -Path "dnSpy\dnSpy\bin\Release\${{matrix.build-dir}}\*" -DestinationPath "C:\builtfiles\$env:ZIPNAME" -Force
 
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dnSpy-${{matrix.package-name}}
-          path: C:\builtfiles\dnSpy-${{matrix.platform}}
+          path: C:\builtfiles\*.zip
           if-no-files-found: error
-          compression-level: 9
+          compression-level: 0
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Read version
+        id: ver
+        run: |
+          $ver = ([regex]'<DnSpyAssemblyInformationalVersion>([^<]+)<').Match((Get-Content DnSpyCommon.props -Raw)).Groups[1].Value
+          "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.ver.outputs.version }}"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "dnSpyCE $tag" --notes "Automated release $tag"
+          }
+          Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
+            gh release upload $tag $_.FullName --clobber
+          }
