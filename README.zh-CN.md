@@ -23,6 +23,8 @@
 
 *爱来自 dnSpy 与 dnSpyEx。* ❤️
 
+* QQ 交流群 544494889 [链接](https://qm.qq.com/q/z7c6DWzQME) 
+
 > dnSpyCE Community Edition 的版本号不一定与
 > [dnSpy](https://github.com/dnSpy/dnSpy) 或
 > [dnSpyEx](https://github.com/dnSpyEx/dnSpy) 的版本号对应。
