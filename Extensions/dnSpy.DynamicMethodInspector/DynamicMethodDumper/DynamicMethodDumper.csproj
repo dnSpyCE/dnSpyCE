@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The engine that actually reads a DynamicMethod. Targets netstandard2.0 on purpose: the
+    resulting single DLL can be Assembly.LoadFile'd into BOTH a .NET Framework 4.7.2+ process and a
+    .NET Core / .NET 5-10+ process. It only uses reflection + System.Reflection.Emit OpCodes +
+    dnlib, all of which are in the netstandard2.0 surface. All host-specific internals
+    (m_resolver vs _resolver, etc.) are reached through runtime reflection, so there is no
+    compile-time dependency on any particular runtime's private layout.
+
+    NOTE ON dnlib: this engine runs INSIDE THE DEBUGGEE, a different process from dnSpy, so it must
+    ship its own dnlib.dll next to it (the debuggee can't reach dnSpy's loaded dnlib). To avoid
+    version drift it references dnlib at the same version dnSpy pins ($(DnlibVersion) in
+    DnSpyCommon.props). There is no runtime conflict with dnSpy's own dnlib: the two never load
+    into the same process.
+  -->
+
+  <!-- In-tree: read $(DnlibVersion) straight from dnSpy's shared props. The PropertyGroup below
+       then forces the netstandard2.0 identity back, because DnSpyCommon.props sets
+       TargetFrameworks=net48;net10.0-windows for dnSpy's own projects.
+       The Exists() guard keeps this csproj usable stand-alone. -->
+  <Import Project="..\..\..\DnSpyCommon.props" Condition="Exists('..\..\..\DnSpyCommon.props')" />
+
+  <PropertyGroup>
+    <!-- Force a clean netstandard2.0 identity even though the import above pulled in dnSpy's
+         multi-targeting / self-contained flags. -->
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsDotNet>false</IsDotNet>
+    <IsDotNetFramework>false</IsDotNetFramework>
+    <IsSelfContainedDotNet>false</IsSelfContainedDotNet>
+    <RuntimeIdentifiers></RuntimeIdentifiers>
+    <RuntimeIdentifier></RuntimeIdentifier>
+
+    <AssemblyName>DynamicMethodDumper</AssemblyName>
+    <RootNamespace>DynamicMethodInspector</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+
+    <!-- Self-contained payload LoadFile'd into a debuggee, NOT a dnSpy component: don't inherit any
+         repo-wide Directory.Build.props/targets (signing, strict analyzers, warnings-as-errors,
+         alternate TFMs). This does NOT block the explicit <Import> above.
+         (dnSpyEx's own Directory.Build.props happens to be empty today, but Directory.Build.targets
+         is not — it deletes files from $(OutputPath) after build — so opting out stays worthwhile.) -->
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <SignAssembly>false</SignAssembly>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Same dnlib version dnSpy uses. When built in-tree, $(DnlibVersion) comes from
+         DnSpyCommon.props and this default is ignored. The value below matches dnSpyEx v6.6.0;
+         override with -p:DnlibVersion=<value> if you build against a different dnSpy.
+         (v1.1 defaulted to 3.3.2 and its comment claimed the Import was commented out — neither
+         was true of this repository, whose DnSpyCommon.props pins 4.5.0.) -->
+    <DnlibVersion Condition="'$(DnlibVersion)' == ''">4.5.0</DnlibVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="dnlib" Version="$(DnlibVersion)" />
+  </ItemGroup>
+
+</Project>

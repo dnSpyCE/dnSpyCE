@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\DnSpyCommon.props" />
+
+  <PropertyGroup>
+    <AssemblyName>dnSpy.Decompiler.ILSpy11.Core</AssemblyName>
+    <RootNamespace>dnSpy.Decompiler.ILSpy11.Core</RootNamespace>
+    <!--
+        This assembly statically references ILSpy 11's ICSharpCode.Decompiler and must be loaded in
+        an isolated AssemblyLoadContext (the old in-repo engine already loaded version 2.x in the
+        default context). It lives next to the extension DLL and is never treated as an extension.
+    -->
+    <OutputPath>..\..\..\dnSpy\dnSpy\bin\$(Configuration)\$(TargetFramework)\Extensions\ILSpy11\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ICSharpCode.Decompiler" Version="11.2.0.10050" />
+    <PackageReference Include="System.Memory" Version="4.6.3" Condition=" '$(TargetFramework)' == 'net48' " />
+  </ItemGroup>
+
+</Project>

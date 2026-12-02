@@ -323,6 +323,9 @@ namespace dnSpy.Text.Editor {
 		}
 
 		void AddLine(Dictionary<object, LineInfo> newInfos, ITextViewLine line) {
+			// Collapsed (zero height) lines don't show any glyphs
+			if (line.Height <= 0)
+				return;
 			var wpfLine = line as IWpfTextViewLine;
 			Debug2.Assert(wpfLine is not null);
 			if (wpfLine is null)

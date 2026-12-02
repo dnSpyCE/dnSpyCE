@@ -27,6 +27,9 @@ namespace dnSpy.Contracts.Documents.TreeView {
 		/// <summary>Drag and drop nodes DataFormat. It's an <see cref="int"/>[] of indexes of the nodes.</summary>
 		public static readonly string DATAFORMAT_COPIED_ROOT_NODES = "610D0A0F-ACDB-4B7B-AA03-8E08C834627D";
 
+		/// <summary>Drag and drop nodes DataFormat. It's a <see cref="DsDocumentNode"/> instance.</summary>
+		public static readonly string DATAFORMAT_DSDOCUMENTNODE = "D4A6B7B0-49FC-4B0A-9D57-6F3C4B0A1E21";
+
 		/// <summary>Guid of root node</summary>
 		public const string ROOT_NODE_GUID = "E0D1E8A9-4470-4CB8-8DD7-11708EA6ED44";
 
@@ -44,6 +47,21 @@ namespace dnSpy.Contracts.Documents.TreeView {
 
 		/// <summary><see cref="ModuleDocumentNode"/></summary>
 		public const string MODULE_NODE_GUID = "597B3358-A6F5-47EA-B0D2-57EDD1208333";
+
+		/// <summary><see cref="BundleDocumentNode"/></summary>
+		public const string BUNDLE_NODE_GUID = "56ADC6DE-146D-4967-AE15-1F561CB61DFC";
+
+		/// <summary><see cref="BundleFolderNode"/></summary>
+		public const string BUNDLE_FOLDER_NODE_GUID = "BCF6AA92-94FF-4837-9E55-0C770FCB3BB4";
+
+		/// <summary><see cref="FolderDocumentNode"/></summary>
+		public const string FOLDER_NODE_GUID = "0A6C0B1D-6C4B-4C1E-A5B6-3D7A9C2F2B8E";
+
+		/// <summary><see cref="UnknownBundleEntryNode"/></summary>
+		public const string BUNDLE_UNKNOWN_ENTRY_NODE_GUID = "582A8F1D-2D9E-476A-84B6-6053B983C374";
+
+		/// <summary><see cref="JsonBundleEntryNode"/></summary>
+		public const string BUNDLE_JSON_ENTRY_NODE_GUID = "9C972EA7-9E52-4283-B38A-7C876A50F897";
 
 		/// <summary><see cref="ResourcesFolderNode"/></summary>
 		public const string RESOURCES_FOLDER_NODE_GUID = "1DD75445-9DED-482F-B6EB-4FD13E4A2197";

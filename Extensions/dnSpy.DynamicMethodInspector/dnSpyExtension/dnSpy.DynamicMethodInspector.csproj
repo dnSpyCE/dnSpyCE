@@ -1,0 +1,183 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    dnSpy (dnSpyEx) extension project.
+
+    ==================== HOW THIS PLUGS INTO build.ps1 -NoMsbuild ====================
+    build.ps1 runs FOUR passes over the whole solution:
+
+        dotnet build   -c Release                                        (net48 + net10.0-windows)
+        dotnet build   -c Release -f net10.0-windows
+        dotnet publish -c Release -f net10.0-windows -r win-x86 -p:SelfContained=true
+        dotnet publish -c Release -f net10.0-windows -r win-x64 -p:SelfContained=true
+
+    Two consequences drive the design of this file:
+
+    (1) `-f net10.0-windows` becomes a GLOBAL MSBuild property and overrides every project's own
+        <TargetFramework>. That is why EVERY project currently in dnSpy.sln supports both net48 and
+        net10.0-windows (the two build-tool projects do it with the
+        "netstandard2.0;$(TargetFrameworks)" trick). A netstandard2.0-only project cannot be added
+        to dnSpy.sln without being silently retargeted, and the self-contained publish passes
+        would then dump a whole runtime into its bin folder.
+
+        => ONLY THIS PROJECT GOES IN dnSpy.sln. The netstandard2.0 engine is built from here, in a
+           separate `dotnet build` process, so no global property can leak into it.
+
+    (2) OutputPath must follow the same convention as every other dnSpy extension:
+        `...\dnSpy\dnSpy\bin\$(Configuration)\` and let the SDK append $(TargetFramework) and
+        $(RuntimeIdentifier). That is what makes the same csproj land correctly in
+        bin\Release\net48\ , bin\Release\net10.0-windows\ and
+        bin\Release\net10.0-windows\win-x64\ , and what makes PublishDir default to the same
+        publish folder dnSpy.exe uses. build.ps1's post-build shuffle (which renames the tfm folder
+        to `bin` and lifts the exes out) then puts us in exactly the right place.
+
+    See INTEGRATE-INTO-DNSPY.md for the exact dnSpy.sln lines to add.
+
+    ==================== STAND-ALONE (outside the repo) ====================
+    Set -p:DnSpyInTree=false and point $(DnSpyBin) at a built/installed dnSpy 'bin' folder.
+  -->
+
+  <Import Project="..\..\..\DnSpyCommon.props" Condition="Exists('..\..\..\DnSpyCommon.props')" />
+
+  <PropertyGroup>
+    <DnSpyInTree Condition="'$(DnSpyInTree)' == '' and Exists('..\..\..\DnSpyCommon.props')">true</DnSpyInTree>
+    <DnSpyInTree Condition="'$(DnSpyInTree)' == ''">false</DnSpyInTree>
+
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>DynamicMethodInspector.DnSpyExtension.x</AssemblyName>
+    <RootNamespace>DynamicMethodInspector.DnSpyExtension</RootNamespace>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Fallback settings when built outside the dnSpy repo (DnSpyCommon.props not imported). -->
+    <TargetFrameworks Condition="'$(DnSpyInTree)' != 'true'">net48;net10.0-windows</TargetFrameworks>
+    <LangVersion Condition="'$(DnSpyInTree)' != 'true'">latest</LangVersion>
+
+    <!-- Stand-alone only: folder holding dnSpy.Contracts.*.dll. -->
+    <DnSpyBin Condition="'$(DnSpyBin)' == ''">C:\Tools\dnSpy\bin</DnSpyBin>
+  </PropertyGroup>
+
+  <!-- In-tree: identical to dnSpy.Debugger / dnSpy.AsmEditor / etc. The SDK appends
+       $(TargetFramework)\ and, during the self-contained publish, $(RuntimeIdentifier)\ , and
+       PublishDir then defaults to $(OutputPath)publish\ - the very folder dnSpy.exe publishes to.
+       Do NOT set AppendTargetFrameworkToOutputPath=false here: hard-coding the tfm segment breaks
+       the -r win-x86 / -r win-x64 publish passes, which need a RID segment as well. -->
+  <PropertyGroup Condition="'$(DnSpyInTree)' == 'true'">
+    <OutputPath>..\..\..\dnSpy\dnSpy\bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <!-- dnSpy contract assemblies. Private=false: the signed contracts already ship in the app dir,
+       copying our own would duplicate/shadow them.
+       dnSpy.Contracts.Debugger is required for DbgCallStackService, DbgLanguageService,
+       DbgEvaluationContext, DbgEvaluationInfo, DbgValue and DbgValueNode. -->
+  <ItemGroup Condition="'$(DnSpyInTree)' == 'true'">
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Contracts.Debugger\dnSpy.Contracts.Debugger.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- ============================ dnlib (v2.0 / plan B) ============================
+       The extension now builds the ModuleDefMD itself (DynamicMethodDocument) instead of handing
+       a DsDocumentInfo to DefaultDsDocumentProvider, so it needs dnlib at compile time.
+
+       ExcludeAssets="runtime": dnSpy's app root ALREADY ships dnlib.dll at exactly this version -
+       it is one of dnSpy's own dependencies - and $(OutDir) for this project IS that app root. We
+       want the compile-time reference and nothing else; copying our copy over dnSpy's would at
+       best be a no-op and at worst a version-drift trap.
+
+       Note this is a DIFFERENT dnlib from the one deployed with the in-debuggee engine below: that
+       one is the netstandard2.0 asset and lives in a subfolder precisely so it can never shadow
+       this one. Same version, different file, different process. -->
+  <ItemGroup Condition="'$(DnSpyInTree)' == 'true'">
+    <PackageReference Include="dnlib" Version="$(DnlibVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DnSpyInTree)' != 'true' and Exists('$(DnSpyBin)')">
+    <Reference Include="dnlib">
+      <HintPath>$(DnSpyBin)\dnlib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="dnSpy.Contracts.DnSpy">
+      <HintPath>$(DnSpyBin)\dnSpy.Contracts.DnSpy.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="dnSpy.Contracts.Logic">
+      <HintPath>$(DnSpyBin)\dnSpy.Contracts.Logic.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="dnSpy.Contracts.Debugger">
+      <HintPath>$(DnSpyBin)\dnSpy.Contracts.Debugger.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- ============================ in-debuggee payload ============================
+       DynamicMethodDumper.dll + dnlib.dll are NOT referenced by this assembly; they are loaded by
+       the DEBUGGEE at runtime via Assembly.LoadFile. They are deployed into a subfolder rather
+       than the app root because our dnlib is the netstandard2.0 asset of the package while dnSpy's
+       app-root dnlib.dll is the net48/net10 asset - same version, DIFFERENT file. Dropping ours in
+       the app root would shadow dnSpy's own.
+
+       Extensions\DynamicMethodInspector\ is safe: the loader scans one level under Extensions\ for
+       *.x.dll and finds none there, so nothing is loaded twice.
+  -->
+  <PropertyGroup>
+    <DmiEngineProject>$(MSBuildThisFileDirectory)..\DynamicMethodDumper\DynamicMethodDumper.csproj</DmiEngineProject>
+    <DmiEngineOutDir>$(MSBuildThisFileDirectory)..\DynamicMethodDumper\bin\$(Configuration)\netstandard2.0\</DmiEngineOutDir>
+    <DmiPayloadSubDir>Extensions\DynamicMethodInspector\</DmiPayloadSubDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DmiEngineSource Include="$(MSBuildThisFileDirectory)..\DynamicMethodDumper\*.cs" />
+    <DmiEngineSource Include="$(DmiEngineProject)" />
+    <DmiPayload Include="$(DmiEngineOutDir)DynamicMethodDumper.dll" />
+    <DmiPayload Include="$(DmiEngineOutDir)dnlib.dll" />
+  </ItemGroup>
+
+  <!--
+    Build the engine in a SEPARATE dotnet process.
+
+    A ProjectReference or an <MSBuild> task would inherit this build's global properties - which,
+    under build.ps1, include TargetFramework=net10.0-windows, RuntimeIdentifier=win-x64 and
+    SelfContained=true. Any of those silently destroys the engine's netstandard2.0 identity, and
+    that identity is the entire reason the same DLL loads into both a .NET Framework and a .NET
+    Core debuggee. Spawning `dotnet build` gives a clean property scope, and its implicit restore
+    also covers the dnlib PackageReference (the solution restore does not, since this project is
+    deliberately not in dnSpy.sln).
+
+    Inputs/Outputs make it incremental, so the three later build.ps1 passes are no-ops.
+  -->
+  <Target Name="DmiBuildEngine"
+          BeforeTargets="Build;Publish"
+          Inputs="@(DmiEngineSource)"
+          Outputs="$(DmiEngineOutDir)DynamicMethodDumper.dll">
+    <Message Importance="high" Text="DynamicMethodInspector: building in-debuggee engine (netstandard2.0)" />
+    <Exec Command="dotnet build &quot;$(DmiEngineProject)&quot; --configuration $(Configuration) --verbosity minimal" />
+  </Target>
+
+  <Target Name="DmiCopyPayloadToOutDir" AfterTargets="Build" DependsOnTargets="DmiBuildEngine">
+    <Copy SourceFiles="@(DmiPayload)"
+          DestinationFolder="$(OutDir)$(DmiPayloadSubDir)"
+          SkipUnchangedFiles="true"
+          Condition="Exists('%(DmiPayload.FullPath)')" />
+    <Warning Condition="!Exists('$(DmiEngineOutDir)DynamicMethodDumper.dll')"
+             Text="DynamicMethodInspector: engine not found at $(DmiEngineOutDir) - the extension will load but extraction will fail." />
+  </Target>
+
+  <!-- The publish passes need the payload in PublishDir too; loose files we placed in $(OutDir)
+       ourselves are not carried over to $(PublishDir) automatically. -->
+  <Target Name="DmiCopyPayloadToPublishDir" AfterTargets="Publish" DependsOnTargets="DmiBuildEngine">
+    <Copy SourceFiles="@(DmiPayload)"
+          DestinationFolder="$(PublishDir)$(DmiPayloadSubDir)"
+          SkipUnchangedFiles="true"
+          Condition="Exists('%(DmiPayload.FullPath)')" />
+  </Target>
+
+</Project>

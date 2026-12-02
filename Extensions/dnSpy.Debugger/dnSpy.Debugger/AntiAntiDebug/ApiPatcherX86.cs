@@ -33,8 +33,8 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 		readonly ulong moduleEndAddress;
 		readonly CodeReaderImpl codeReader;
 
-		// jmp near ptr target
-		const int PATCH_SIZE_X86 = 5;
+		// push imm32; ret  (首字节 0x68，避免被"首字节==0xE9"类检测识别)
+		const int PATCH_SIZE_X86 = 6;
 
 		// jmp near ptr target
 		const int PATCH_SIZE_X64_SHORT = 5;
@@ -160,16 +160,10 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 			const int MAX_BLOCKS = 1000;
 			for (int i = 0; i < MAX_BLOCKS; i++) {
 				if (is64) {
-					// Check if we can use 'jmp near ptr xxx' instead of 'mov rax,xxx; jmp rax'.
-					// If we can use 'jmp near ptr xxx', we'll copy at least 5 bytes (PATCH_SIZE_X64_SHORT)
-					// but it can be up to 15-1 extra bytes (1 extra instruction with max len that starts at
-					// offset 4 = 5-1).
-					ulong minAddr = newFunctionAddress + PATCH_SIZE_X64_SHORT;
-					ulong maxAddr = newFunctionAddress + PATCH_SIZE_X64_SHORT - 1 + 15;
-					if (IsClose64(startAddress + PATCH_SIZE_X64_SHORT, minAddr) && IsClose64(startAddress + PATCH_SIZE_X64_SHORT, maxAddr))
-						patchSize = PATCH_SIZE_X64_SHORT;
-					else
-						patchSize = PATCH_SIZE_X64_LONG;
+					// Always use 'mov rax,target; jmp rax' (first byte 0x48) instead of a relative
+					// 'jmp rel32' (first byte 0xE9). Anti-dnSpy detectors often only check the first
+					// byte for 0xE9, this keeps the hook functional while not matching that signature.
+					patchSize = PATCH_SIZE_X64_LONG;
 				}
 				else
 					patchSize = PATCH_SIZE_X86;
@@ -273,18 +267,15 @@ namespace dnSpy.Debugger.AntiAntiDebug {
 
 			var instructions = new InstructionList();
 			if (is64) {
-				if (patchSize == PATCH_SIZE_X64_LONG) {
-					instructions.Add(Instruction.Create(II.Code.Mov_r64_imm64, Register.RAX, newCodeAddress));
-					instructions.Add(Instruction.Create(II.Code.Jmp_rm64, Register.RAX));
-				}
-				else {
-					Debug.Assert(patchSize == PATCH_SIZE_X64_SHORT);
-					instructions.Add(Instruction.CreateBranch(II.Code.Jmp_rel32_64, newCodeAddress));
-				}
+				Debug.Assert(patchSize == PATCH_SIZE_X64_LONG);
+				instructions.Add(Instruction.Create(II.Code.Mov_r64_imm64, Register.RAX, newCodeAddress));
+				instructions.Add(Instruction.Create(II.Code.Jmp_rm64, Register.RAX));
 			}
 			else {
 				Debug.Assert(patchSize == PATCH_SIZE_X86);
-				instructions.Add(Instruction.CreateBranch(II.Code.Jmp_rel32_32, newCodeAddress));
+				// push target / ret, first byte is 0x68 instead of 0xE9
+				instructions.Add(Instruction.Create(II.Code.Pushd_imm32, (uint)newCodeAddress));
+				instructions.Add(Instruction.Create(II.Code.Retnd));
 			}
 			var arrayCodeWriter = new ArrayCodeWriterImpl((int)patchSize);
 			var block = new InstructionBlock(arrayCodeWriter, instructions, blockAddress);

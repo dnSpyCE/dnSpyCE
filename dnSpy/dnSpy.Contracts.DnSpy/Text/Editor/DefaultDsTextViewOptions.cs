@@ -56,6 +56,8 @@ namespace dnSpy.Contracts.Text.Editor {
 		public static readonly EditorOptionKey<bool> RemoveExtraTextLineVerticalPixelsId = new EditorOptionKey<bool>(RemoveExtraTextLineVerticalPixelsName);
 		public const string BlockStructureLineKindName = "ITextView/BlockStructureLineKind";
 		public static readonly EditorOptionKey<BlockStructureLineKind> BlockStructureLineKindId = new EditorOptionKey<BlockStructureLineKind>(BlockStructureLineKindName);
+		public const string EnableCodeFoldingName = "ITextView/EnableCodeFolding";
+		public static readonly EditorOptionKey<bool> EnableCodeFoldingId = new EditorOptionKey<bool>(EnableCodeFoldingName);
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 	}
 }

@@ -164,6 +164,33 @@ namespace dnSpy.TreeView {
 			}
 		}
 
+		/// <summary>
+		/// Moves <paramref name="node"/> to <paramref name="newParent"/> without treating it as a
+		/// removed node (which would close any tabs using the documents).
+		/// </summary>
+		internal void MoveNode(TreeNodeImpl node, TreeNodeImpl newParent) {
+			if (node is null)
+				throw new ArgumentNullException(nameof(node));
+			if (newParent is null)
+				throw new ArgumentNullException(nameof(newParent));
+			if (node.TreeView != this || newParent.TreeView != this)
+				throw new InvalidOperationException("Can't move nodes between different tree views");
+			if (node == newParent)
+				throw new InvalidOperationException("Can't move a node into itself");
+
+			for (var p = newParent; p is not null; p = p.Parent as TreeNodeImpl) {
+				if (p == node)
+					throw new InvalidOperationException("Can't move a node into one of its descendants");
+			}
+
+			var oldParent = node.Node.Parent;
+			if (oldParent == newParent.Node)
+				return;
+			// Use the SharpTreeNode collections directly so NodeRemoved isn't raised.
+			oldParent?.Children.Remove(node.Node);
+			newParent.Node.Children.Add(node.Node);
+		}
+
 		int GetInsertIndex(TreeNodeImpl owner, TreeNodeImpl impl, ITreeNodeGroup group) {
 			var children = owner.Children;
 

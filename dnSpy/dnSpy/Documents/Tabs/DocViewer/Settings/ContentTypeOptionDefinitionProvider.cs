@@ -50,6 +50,7 @@ namespace dnSpy.Documents.Tabs.DocViewer.Settings {
 				yield return new OptionDefinition<bool>(contentType, DefaultDsTextViewOptions.CompressEmptyOrWhitespaceLinesId, true);
 				yield return new OptionDefinition<bool>(contentType, DefaultDsTextViewOptions.CompressNonLetterLinesId, true);
 				yield return new OptionDefinition<bool>(contentType, DefaultDsTextViewOptions.RemoveExtraTextLineVerticalPixelsId, false);
+				yield return new OptionDefinition<bool>(contentType, DefaultDsTextViewOptions.EnableCodeFoldingId, true);
 				yield return new OptionDefinition<bool>(contentType, DefaultTextViewHostOptions.SelectionMarginId, true);
 				yield return new OptionDefinition<bool>(contentType, DefaultTextViewHostOptions.GlyphMarginId, true);
 				yield return new OptionDefinition<bool>(contentType, DefaultWpfViewOptions.EnableMouseWheelZoomId, true);

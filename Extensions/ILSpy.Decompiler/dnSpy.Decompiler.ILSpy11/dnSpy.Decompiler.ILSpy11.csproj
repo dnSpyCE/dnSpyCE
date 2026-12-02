@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+  <Import Project="..\..\..\DnSpyCommon.props" />
+
+  <PropertyGroup>
+    <Copyright>$(DnSpyAssemblyCopyright)</Copyright>
+    <Version>$(DnSpyAssemblyVersion)</Version>
+    <InformationalVersion>$(DnSpyAssemblyInformationalVersion)</InformationalVersion>
+
+    <AssemblyName>dnSpy.Decompiler.ILSpy11.x</AssemblyName>
+    <RootNamespace>dnSpy.Decompiler.ILSpy11</RootNamespace>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\..\dnSpy.snk</AssemblyOriginatorKeyFile>
+    <!--
+        ILSpy 11.2 ships its own ICSharpCode.Decompiler.dll (11.2.x) which has the same
+        simple name as the older in-repo ILSpy 2.4 engine DLL. Build into an Extensions
+        subdirectory so the old engine's dependencies in the output root are never overwritten.
+    -->
+    <OutputPath>..\..\..\dnSpy\dnSpy\bin\$(Configuration)\$(TargetFramework)\Extensions\ILSpy11\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+
+    <!-- System.Memory 4.6.3 is a NuGet package on net48 and must be redirected -->
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
+    <!-- Attributes implement IDecompilerOption; the assembly is part of the app, don't copy it again. -->
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Decompiler\dnSpy.Decompiler.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <!--
+        The core assembly statically references ILSpy 11's ICSharpCode.Decompiler and is loaded
+        through reflection in an isolated AssemblyLoadContext, so don't reference it at compile time.
+        It's built into the same output directory.
+    -->
+    <ProjectReference Include="..\dnSpy.Decompiler.ILSpy11.Core\dnSpy.Decompiler.ILSpy11.Core.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Text.UI.Wpf" Version="$(MSVSTextVersion)" />
+  </ItemGroup>
+
+</Project>

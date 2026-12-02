@@ -27,6 +27,8 @@ using dnSpy.Contracts.Documents.Tabs.DocViewer;
 using dnSpy.Contracts.Extension;
 using dnSpy.Contracts.Images;
 using dnSpy.Contracts.Menus;
+using dnSpy.Contracts.Text.Editor.OptionsExtensionMethods;
+using dnSpy.Documents.Tabs.DocViewer.Folding;
 using dnSpy.Documents.Tabs.DocViewer.Settings;
 using Microsoft.VisualStudio.Text.Editor;
 
@@ -134,6 +136,44 @@ namespace dnSpy.Documents.Tabs.DocViewer {
 	sealed class IncrementalSearchForwardContextMenuEntry : DocumentViewerCommandTargetMenuItemBase {
 		IncrementalSearchForwardContextMenuEntry()
 			: base(StandardIds.IncrementalSearchForward) {
+		}
+	}
+
+	abstract class CodeFoldingContextMenuCommandBase : MenuItemBase {
+		public override bool IsVisible(IMenuItemContext context) =>
+			context.CreatorObject.Guid == new Guid(MenuConstants.GUIDOBJ_DOCUMENTVIEWERCONTROL_GUID);
+
+		public override bool IsEnabled(IMenuItemContext context) =>
+			GetTextView(context)?.Options.IsCodeFoldingEnabled() == true;
+
+		protected static IWpfTextView? GetTextView(IMenuItemContext context) =>
+			context.Find<IDocumentViewer>()?.TextView;
+	}
+
+	[ExportMenuItem(Header = "折叠当前块", InputGestureText = "Ctrl+M", Group = MenuConstants.GROUP_CTX_DOCVIEWER_EDITOR, Order = 30)]
+	sealed class ToggleCodeFoldingContextMenuCommand : CodeFoldingContextMenuCommandBase {
+		public override void Execute(IMenuItemContext context) {
+			var textView = GetTextView(context);
+			if (textView is not null)
+				CodeFoldingManager.GetOrCreate(textView).ToggleAtCaret();
+		}
+	}
+
+	[ExportMenuItem(Header = "全部折叠", InputGestureText = "Ctrl+Shift+M", Group = MenuConstants.GROUP_CTX_DOCVIEWER_EDITOR, Order = 40)]
+	sealed class CollapseAllCodeFoldingContextMenuCommand : CodeFoldingContextMenuCommandBase {
+		public override void Execute(IMenuItemContext context) {
+			var textView = GetTextView(context);
+			if (textView is not null)
+				CodeFoldingManager.GetOrCreate(textView).CollapseAll();
+		}
+	}
+
+	[ExportMenuItem(Header = "全部展开", InputGestureText = "Ctrl+Alt+M", Group = MenuConstants.GROUP_CTX_DOCVIEWER_EDITOR, Order = 50)]
+	sealed class ExpandAllCodeFoldingContextMenuCommand : CodeFoldingContextMenuCommandBase {
+		public override void Execute(IMenuItemContext context) {
+			var textView = GetTextView(context);
+			if (textView is not null)
+				CodeFoldingManager.GetOrCreate(textView).ExpandAll();
 		}
 	}
 }

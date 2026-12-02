@@ -27,8 +27,28 @@ namespace dnSpy.Documents.Tabs.DocViewer.Settings {
 		public override Guid Guid => new Guid("F00E1FAC-5E93-4AD4-B25E-54E2B94868B8");
 		public override double Order => AppSettingsConstants.ORDER_DOCUMENT_VIEWER_DEFAULT_GENERAL;
 
+		public bool EnableCodeFolding {
+			get => enableCodeFolding;
+			set {
+				if (enableCodeFolding != value) {
+					enableCodeFolding = value;
+					OnPropertyChanged(nameof(EnableCodeFolding));
+				}
+			}
+		}
+		bool enableCodeFolding;
+
+		readonly IDocumentViewerOptions options;
+
 		public GeneralAppSettingsPage(IDocumentViewerOptions options)
 			: base(options) {
+			this.options = options;
+			enableCodeFolding = options.EnableCodeFolding;
+		}
+
+		public override void OnApply() {
+			base.OnApply();
+			options.EnableCodeFolding = EnableCodeFolding;
 		}
 	}
 }

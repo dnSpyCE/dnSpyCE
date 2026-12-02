@@ -108,6 +108,12 @@ namespace dnSpy.Text.Editor {
 	}
 
 	[Export(typeof(EditorOptionDefinition))]
+	sealed class EnableCodeFoldingEditorOptionDefinition : ViewOptionDefinition<bool> {
+		public override EditorOptionKey<bool> Key => DefaultDsTextViewOptions.EnableCodeFoldingId;
+		public override bool Default => true;
+	}
+
+	[Export(typeof(EditorOptionDefinition))]
 	sealed class RemoveExtraTextLineVerticalPixelsEditorOptionDefinition : ViewOptionDefinition<bool> {
 		public override EditorOptionKey<bool> Key => DefaultDsTextViewOptions.RemoveExtraTextLineVerticalPixelsId;
 		public override bool Default => false;

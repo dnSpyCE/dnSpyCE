@@ -45,17 +45,44 @@ namespace dnSpy.Documents.TreeView {
 
 			var hash = TypeDef.GetPropertyAndEventMethods();
 			foreach (var m in TypeDef.Methods) {
+				if (m is null)
+					continue;
 				if (!hash.Contains(m))
 					yield return new MethodNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.MethodTreeNodeGroupType), m);
 			}
-			foreach (var p in TypeDef.Properties)
+			foreach (var p in TypeDef.Properties) {
+				if (p is null)
+					continue;
 				yield return new PropertyNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.PropertyTreeNodeGroupType), p);
-			foreach (var e in TypeDef.Events)
+			}
+			foreach (var e in TypeDef.Events) {
+				if (e is null)
+					continue;
 				yield return new EventNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.EventTreeNodeGroupType), e);
-			foreach (var f in TypeDef.Fields)
+			}
+			foreach (var f in TypeDef.Fields) {
+				if (f is null)
+					continue;
 				yield return new FieldNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.FieldTreeNodeGroupType), f);
-			foreach (var t in TypeDef.NestedTypes)
+			}
+			foreach (var t in TypeDef.NestedTypes) {
+				if (t is null)
+					continue;
+				if (t == TypeDef || IsAncestorOf(t, TypeDef))
+					continue;
 				yield return new TypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.TypeTreeNodeGroupType), t);
+			}
+		}
+
+		static bool IsAncestorOf(TypeDef candidate, TypeDef node) {
+			var seen = new HashSet<TypeDef>();
+			for (var t = node.DeclaringType; t is not null; t = t.DeclaringType) {
+				if (t == candidate)
+					return true;
+				if (!seen.Add(t))
+					return false;
+			}
+			return false;
 		}
 
 		protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) {

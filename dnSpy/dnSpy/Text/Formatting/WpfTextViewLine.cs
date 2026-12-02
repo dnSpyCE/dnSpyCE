@@ -408,6 +408,12 @@ namespace dnSpy.Text.Formatting {
 		public const double DEFAULT_BOTTOM_SPACE = 1.0;
 		public const double DEFAULT_VERTICAL_SCALE = 1.0;
 
+		/// <summary>
+		/// A line whose <see cref="LineTransform.VerticalScale"/> is less than or equal to this value
+		/// is a collapsed (hidden) line. Its height is treated as zero and it isn't rendered.
+		/// </summary>
+		internal const double HIDDEN_VERTICAL_SCALE = 0.01;
+
 		VisibilityState CalculateVisibilityState() {
 			const double eps = 0.01;
 			if (Top + eps >= visibleArea.Bottom)
@@ -750,9 +756,17 @@ namespace dnSpy.Text.Formatting {
 			var oldScaledTopSpace = scaledTopSpace;
 			bool resetTransform = lineTransform.VerticalScale != transform.VerticalScale;
 			lineTransform = transform;
-			scaledTopSpace = Math.Ceiling(Math.Max(transform.TopSpace, realTopSpace) * transform.VerticalScale);
-			scaledTextHeight = Math.Ceiling(realTextHeight * transform.VerticalScale);
-			scaledHeight = scaledTextHeight + scaledTopSpace + Math.Ceiling(Math.Max(transform.BottomSpace, realBottomSpace) * transform.VerticalScale);
+			if (transform.VerticalScale <= HIDDEN_VERTICAL_SCALE) {
+				// Collapsed line: it takes no vertical space at all
+				scaledTopSpace = 0;
+				scaledTextHeight = 0;
+				scaledHeight = 0;
+			}
+			else {
+				scaledTopSpace = Math.Ceiling(Math.Max(transform.TopSpace, realTopSpace) * transform.VerticalScale);
+				scaledTextHeight = Math.Ceiling(realTextHeight * transform.VerticalScale);
+				scaledHeight = scaledTextHeight + scaledTopSpace + Math.Ceiling(Math.Max(transform.BottomSpace, realBottomSpace) * transform.VerticalScale);
+			}
 			if (resetTransform || scaledTopSpace != oldScaledTopSpace)
 				UpdateVisualTransform();
 		}

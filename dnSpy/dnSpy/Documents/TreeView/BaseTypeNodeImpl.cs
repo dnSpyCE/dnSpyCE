@@ -55,10 +55,16 @@ namespace dnSpy.Documents.TreeView {
 		readonly bool isBaseType;
 		WeakReference weakRefResolvedTypeDef;
 		readonly WeakReference weakRefTypeDefOrRef;
+		readonly HashSet<TypeDef>? visited;
 
-		public BaseTypeNodeImpl(ITreeNodeGroup treeNodeGroup, ITypeDefOrRef typeDefOrRef, bool isBaseType) {
+		public BaseTypeNodeImpl(ITreeNodeGroup treeNodeGroup, ITypeDefOrRef typeDefOrRef, bool isBaseType)
+			: this(treeNodeGroup, typeDefOrRef, isBaseType, null) {
+		}
+
+		internal BaseTypeNodeImpl(ITreeNodeGroup treeNodeGroup, ITypeDefOrRef typeDefOrRef, bool isBaseType, HashSet<TypeDef>? visited) {
 			TreeNodeGroup = treeNodeGroup;
 			this.isBaseType = isBaseType;
+			this.visited = visited;
 			// Keep weak refs to them so we won't prevent removed modules from being GC'd.
 			weakRefTypeDefOrRef = new WeakReference(typeDefOrRef);
 			weakRefResolvedTypeDef = new WeakReference(null);
@@ -89,10 +95,31 @@ namespace dnSpy.Documents.TreeView {
 			if (td is null)
 				yield break;
 
-			if (td.BaseType is not null)
-				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.BaseTypeTreeNodeGroupBaseType), td.BaseType, true);
-			foreach (var iface in td.Interfaces)
-				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.InterfaceBaseTypeTreeNodeGroupBaseType), iface.Interface, false);
+			var visited = this.visited is null ? new HashSet<TypeDef>() : new HashSet<TypeDef>(this.visited);
+			if (!visited.Add(td))
+				yield break;
+
+			if (td.BaseType is not null && CanVisit(td.BaseType, visited))
+				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.BaseTypeTreeNodeGroupBaseType), td.BaseType, true, visited);
+			foreach (var iface in td.Interfaces) {
+				if (iface is null)
+					continue;
+				var ifaceType = iface.Interface;
+				if (ifaceType is null || !CanVisit(ifaceType, visited))
+					continue;
+				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.InterfaceBaseTypeTreeNodeGroupBaseType), ifaceType, false, visited);
+			}
+		}
+
+		internal static bool CanVisit(ITypeDefOrRef type, HashSet<TypeDef> visited) {
+			TypeDef? td;
+			try {
+				td = type.ResolveTypeDef();
+			}
+			catch {
+				return false;
+			}
+			return td is null || !visited.Contains(td);
 		}
 
 		public override FilterType GetFilterType(IDocumentTreeNodeFilter filter) => filter.GetResult(this).FilterType;

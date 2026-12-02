@@ -26,8 +26,8 @@ using dnSpy.Contracts.Debugger.DotNet.CorDebug;
 
 namespace dnSpy.Debugger.DotNet.CorDebug.AntiAntiDebug {
 	readonly struct ManagedDebuggerPatcherX86 {
-		// xor eax,eax / retn
-		static readonly byte[] returnFalse_x86 = new byte[] { 0x33, 0xC0, 0xC3 };
+		// push 0 / pop eax / retn  (first byte is 0x6A, not 0x33)
+		static readonly byte[] returnFalse_x86 = new byte[] { 0x6A, 0x00, 0x58, 0xC3 };
 		// push 1 / pop eax / retn
 		static readonly byte[] returnTrue_x86 = new byte[] { 0x6A, 0x01, 0x58, 0xC3 };
 

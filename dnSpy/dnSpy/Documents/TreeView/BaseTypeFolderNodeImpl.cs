@@ -45,10 +45,17 @@ namespace dnSpy.Documents.TreeView {
 		public override void Initialize() => TreeNode.LazyLoading = true;
 
 		public override IEnumerable<TreeNodeData> CreateChildren() {
-			if (type.BaseType is not null)
-				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.BaseTypeTreeNodeGroupBaseType), type.BaseType, true);
-			foreach (var iface in type.Interfaces)
-				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.InterfaceBaseTypeTreeNodeGroupBaseType), iface.Interface, false);
+			var visited = new HashSet<TypeDef> { type };
+			if (type.BaseType is not null && BaseTypeNodeImpl.CanVisit(type.BaseType, visited))
+				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.BaseTypeTreeNodeGroupBaseType), type.BaseType, true, visited);
+			foreach (var iface in type.Interfaces) {
+				if (iface is null)
+					continue;
+				var ifaceType = iface.Interface;
+				if (ifaceType is null || !BaseTypeNodeImpl.CanVisit(ifaceType, visited))
+					continue;
+				yield return new BaseTypeNodeImpl(Context.DocumentTreeView.DocumentTreeNodeGroups.GetGroup(DocumentTreeNodeGroupType.InterfaceBaseTypeTreeNodeGroupBaseType), ifaceType, false, visited);
+			}
 		}
 
 		protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) {

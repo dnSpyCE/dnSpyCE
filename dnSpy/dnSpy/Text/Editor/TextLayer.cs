@@ -52,7 +52,17 @@ namespace dnSpy.Text.Editor {
 			var currentLinesHash = new HashSet<IFormattedLine>();
 			foreach (var info in lines)
 				currentLinesHash.Add(info.Line);
-			var newLinesHash = new HashSet<IFormattedLine>(allVisibleLines.Cast<IFormattedLine>());
+
+			// Collapsed lines have no height and are never drawn
+			var newLines = new List<IWpfTextViewLine>(allVisibleLines.Count);
+			var newLinesHash = new HashSet<IFormattedLine>();
+			foreach (var line in allVisibleLines) {
+				if (line.Height <= 0)
+					continue;
+				newLines.Add(line);
+				newLinesHash.Add((IFormattedLine)line);
+			}
+
 			foreach (var info in lines) {
 				if (!newLinesHash.Contains(info.Line)) {
 					RemoveVisualChild(info.Visual);
@@ -61,7 +71,7 @@ namespace dnSpy.Text.Editor {
 				}
 			}
 			lines.Clear();
-			foreach (IFormattedLine line in allVisibleLines) {
+			foreach (IFormattedLine line in newLines) {
 				lines.Add(new LineInfo(line));
 				if (!currentLinesHash.Contains(line))
 					AddVisualChild(line.GetOrCreateVisual());

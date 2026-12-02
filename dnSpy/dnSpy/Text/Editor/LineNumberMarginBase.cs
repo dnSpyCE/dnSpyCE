@@ -175,6 +175,9 @@ namespace dnSpy.Text.Editor {
 			var newDict = new Dictionary<object, Line>();
 			LineNumberState? lineNumberState = null;
 			foreach (var viewLine in textViewLines) {
+				// Collapsed (zero height) lines shouldn't get a line number
+				if (viewLine.Height <= 0)
+					continue;
 				var lineNumber = GetLineNumber(viewLine, ref lineNumberState);
 				if (lineNumber is null)
 					continue;

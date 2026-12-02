@@ -86,9 +86,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ steps.ver.outputs.version }}"
+          $notes = ".github/release-notes/$tag.md"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --title "dnSpyCE $tag" --notes "Automated release $tag"
+            if (Test-Path $notes) {
+              gh release create $tag --title "dnSpyCE $tag" --notes-file $notes
+            } else {
+              gh release create $tag --title "dnSpyCE $tag" --notes "Automated release $tag"
+            }
+          }
+          elseif (Test-Path $notes) {
+            gh release edit $tag --notes-file $notes
           }
           Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
             gh release upload $tag $_.FullName --clobber

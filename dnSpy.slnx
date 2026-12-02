@@ -39,6 +39,7 @@
     <Project Path="Extensions/dnSpy.Scripting.Roslyn/dnSpy.Scripting.Roslyn.csproj" />
     <Project Path="Extensions/dnSpy.StringSearcher/dnSpy.StringSearcher.csproj" />
     <Project Path="Extensions/dnSpy.Mcp.Extension/dnSpy.Mcp.Extension.csproj" />
+    <Project Path="Extensions/dnSpy.DynamicMethodInspector/dnSpyExtension/dnSpy.DynamicMethodInspector.csproj" />
   </Folder>
   <Folder Name="/Extensions/dnSpy.Debugger/">
     <Project Path="Extensions/dnSpy.Debugger/AppHostInfoGenerator/AppHostInfoGenerator.csproj" />
@@ -57,6 +58,8 @@
   <Folder Name="/Extensions/ILSpy.Decompiler/">
     <Project Path="Extensions/ILSpy.Decompiler/dnSpy.Decompiler.ILSpy.Core/dnSpy.Decompiler.ILSpy.Core.csproj" />
     <Project Path="Extensions/ILSpy.Decompiler/dnSpy.Decompiler.ILSpy/dnSpy.Decompiler.ILSpy.csproj" />
+    <Project Path="Extensions/ILSpy.Decompiler/dnSpy.Decompiler.ILSpy11/dnSpy.Decompiler.ILSpy11.csproj" />
+    <Project Path="Extensions/ILSpy.Decompiler/dnSpy.Decompiler.ILSpy11.Core/dnSpy.Decompiler.ILSpy11.Core.csproj" />
     <Project Path="Extensions/ILSpy.Decompiler/ICSharpCode.Decompiler/ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj" />
     <Project Path="Extensions/ILSpy.Decompiler/ICSharpCode.Decompiler/NRefactory.VB/ICSharpCode.NRefactory.VB/ICSharpCode.NRefactory.VB.csproj" />
     <Project Path="Extensions/ILSpy.Decompiler/NRefactory/ICSharpCode.NRefactory.CSharp/ICSharpCode.NRefactory.CSharp.csproj" />

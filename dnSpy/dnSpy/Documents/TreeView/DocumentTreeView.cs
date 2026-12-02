@@ -25,7 +25,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using dnlib.DotNet;
 using dnSpy.Contracts.App;
@@ -39,7 +41,10 @@ using dnSpy.Contracts.Menus;
 using dnSpy.Contracts.Search;
 using dnSpy.Contracts.TreeView;
 using dnSpy.Contracts.TreeView.Text;
+using dnSpy.Contracts.Utilities;
 using dnSpy.Properties;
+using dnSpy.TreeView;
+using ICSharpCode.TreeView;
 
 namespace dnSpy.Documents.TreeView {
 	[Export, Export(typeof(IDocumentTreeView))]
@@ -75,6 +80,9 @@ namespace dnSpy.Documents.TreeView {
 
 		public event EventHandler<TreeViewSelectionChangedEventArgs>? SelectionChanged;
 		bool disable_SelectionChanged = false;
+
+		Point dragStartPoint;
+		DsDocumentNode? dragSourceNode;
 
 		void TreeView_SelectionChanged(object? sender, TreeViewSelectionChangedEventArgs e) {
 			if (disable_SelectionChanged)
@@ -129,6 +137,12 @@ namespace dnSpy.Documents.TreeView {
 			this.dsDocumentNodeProvider = dsDocumentNodeProvider.OrderBy(a => a.Metadata.Order).ToArray();
 			TreeView = treeViewService.Create(new Guid(TreeViewConstants.DOCUMENT_TREEVIEW_GUID), options);
 			TreeView.SelectionChanged += TreeView_SelectionChanged;
+			if (context.CanDragAndDrop) {
+				TreeView.UIObject.PreviewMouseLeftButtonDown += TreeView_PreviewMouseLeftButtonDown;
+				TreeView.UIObject.PreviewMouseMove += TreeView_PreviewMouseMove;
+				TreeView.UIObject.PreviewDragOver += TreeView_PreviewDragOver;
+				TreeView.UIObject.PreviewDrop += TreeView_PreviewDrop;
+			}
 			DocumentService = documentService;
 			DotNetImageService = dotNetImageService;
 			dispatcher = Dispatcher.CurrentDispatcher;
@@ -171,6 +185,10 @@ namespace dnSpy.Documents.TreeView {
 			DocumentService.CollectionChanged -= DocumentService_CollectionChanged;
 			decompilerService.DecompilerChanged -= DecompilerService_DecompilerChanged;
 			documentTreeViewSettings.PropertyChanged -= DocumentTreeViewSettings_PropertyChanged;
+			TreeView.UIObject.PreviewMouseLeftButtonDown -= TreeView_PreviewMouseLeftButtonDown;
+			TreeView.UIObject.PreviewMouseMove -= TreeView_PreviewMouseMove;
+			TreeView.UIObject.PreviewDragOver -= TreeView_PreviewDragOver;
+			TreeView.UIObject.PreviewDrop -= TreeView_PreviewDrop;
 			TreeView.SelectItems(Array.Empty<TreeNodeData>());
 			DocumentService.Clear();
 			TreeView.Root.Children.Clear();
@@ -308,27 +326,43 @@ namespace dnSpy.Documents.TreeView {
 					dict[n] = i++;
 					dict2[n.Document] = n;
 				}
-				var list = new List<(DsDocumentNode docNode, int index)>(e.Documents.Select(a => {
-					bool b = dict2.TryGetValue(a, out var node);
-					Debug.Assert(b);
-					Debug2.Assert(node is not null);
-					int j = -1;
-					b = b && dict.TryGetValue(node, out j);
-					Debug.Assert(b);
-					return (node, b ? j : -1);
-				}));
-				list.Sort((a, b) => b.index.CompareTo(a.index));
-				var removed = new List<DsDocumentNode>();
-				foreach (var t in list) {
-					if (t.index < 0)
+				var topLevelRemovals = new List<(DsDocumentNode docNode, int index)>();
+				var nestedRemovals = new List<DsDocumentNode>();
+				var handledDocuments = new HashSet<IDsDocument>();
+				foreach (var document in e.Documents) {
+					if (!handledDocuments.Add(document))
 						continue;
-					Debug.Assert((uint)t.index < (uint)TreeView.Root.Children.Count);
+					if (dict2.TryGetValue(document, out var node)) {
+						if (dict.TryGetValue(node, out int topIndex))
+							topLevelRemovals.Add((node, topIndex));
+						continue;
+					}
+					// The document could be inside a folder
+					node = FindNode(document);
+					if (node is null) {
+						Debug2.Assert(false);
+						continue;
+					}
+					nestedRemovals.Add(node);
+				}
+				topLevelRemovals.Sort((a, b) => b.index.CompareTo(a.index));
+				foreach (var t in topLevelRemovals) {
+					if ((uint)t.index >= (uint)TreeView.Root.Children.Count)
+						continue;
 					Debug.Assert(TreeView.Root.Children[t.index].Data == t.docNode);
 					TreeView.Root.Children.RemoveAt(t.index);
-					removed.Add(t.docNode);
 				}
-				DisableMemoryMappedIO(list.Select(a => a.docNode).ToArray());
-				CallCollectionChanged(NotifyDocumentTreeViewCollectionChangedEventArgs.CreateRemove(removed.ToArray()));
+				foreach (var node in nestedRemovals) {
+					var parent = node.TreeNode.Parent;
+					if (parent is null)
+						continue;
+					if (parent.Data is FolderDocumentNode folder)
+						folder.Document.Children.Remove(node.Document);
+					parent.Children.Remove(node.TreeNode);
+				}
+				var removed = topLevelRemovals.Select(a => a.docNode).Concat(nestedRemovals).ToArray();
+				DisableMemoryMappedIO(removed);
+				CallCollectionChanged(NotifyDocumentTreeViewCollectionChangedEventArgs.CreateRemove(removed));
 				break;
 
 			case NotifyDocumentCollectionType.Clear:
@@ -450,7 +484,7 @@ namespace dnSpy.Documents.TreeView {
 			foreach (var n in nodes) {
 				if (n.Document == document)
 					return n;
-				if (n.Document.Children.Count == 0)
+				if (n.Document.Children.Count == 0 && n is not FolderDocumentNode)
 					continue;
 				n.TreeNode.EnsureChildrenLoaded();
 				var found = Find(n.TreeNode.DataChildren.OfType<DsDocumentNode>(), document);
@@ -460,13 +494,35 @@ namespace dnSpy.Documents.TreeView {
 			return null;
 		}
 
+		IEnumerable<DsDocumentNode> GetTopAndNestedDocumentNodes() => GetTopAndNestedDocumentNodes(TopNodes);
+
+		static IEnumerable<DsDocumentNode> GetTopAndNestedDocumentNodes(IEnumerable<DsDocumentNode> nodes) {
+			foreach (var n in nodes) {
+				yield return n;
+				if (n is FolderDocumentNode) {
+					n.TreeNode.EnsureChildrenLoaded();
+					foreach (var c in GetTopAndNestedDocumentNodes(n.TreeNode.DataChildren.OfType<DsDocumentNode>()))
+						yield return c;
+				}
+			}
+		}
+
 		public AssemblyDocumentNode? FindNode(AssemblyDef? asm) {
 			if (asm is null)
 				return null;
 
-			foreach (var n in TopNodes.OfType<AssemblyDocumentNode>()) {
+			foreach (var n in GetTopAndNestedDocumentNodes().OfType<AssemblyDocumentNode>()) {
 				if (n.Document.AssemblyDef == asm)
 					return n;
+			}
+
+			// Check for bundles
+			foreach (var n in TopNodes.OfType<BundleDocumentNode>()) {
+				n.TreeNode.EnsureChildrenLoaded();
+				foreach (var a in GetAllBundleAssemblies(n)) {
+					if (a.Document.AssemblyDef == asm)
+						return a;
+				}
 			}
 
 			return null;
@@ -476,21 +532,44 @@ namespace dnSpy.Documents.TreeView {
 			if (mod is null)
 				return null;
 
-			foreach (var n in TopNodes.OfType<AssemblyDocumentNode>()) {
-				n.TreeNode.EnsureChildrenLoaded();
-				foreach (var m in n.TreeNode.DataChildren.OfType<ModuleDocumentNode>()) {
-					if (m.Document.ModuleDef == mod)
-						return m;
+			foreach (var n in GetTopAndNestedDocumentNodes()) {
+				if (n is AssemblyDocumentNode asmNode) {
+					asmNode.TreeNode.EnsureChildrenLoaded();
+					foreach (var m in asmNode.TreeNode.DataChildren.OfType<ModuleDocumentNode>()) {
+						if (m.Document.ModuleDef == mod)
+							return m;
+					}
+				}
+				else if (n is ModuleDocumentNode modNode) {
+					if (modNode.Document.ModuleDef == mod)
+						return modNode;
 				}
 			}
 
-			// Check for netmodules
-			foreach (var n in TopNodes.OfType<ModuleDocumentNode>()) {
-				if (n.Document.ModuleDef == mod)
-					return n;
+			// Check for bundles
+			foreach (var n in TopNodes.OfType<BundleDocumentNode>()) {
+				foreach (var a in GetAllBundleAssemblies(n)) {
+					a.TreeNode.EnsureChildrenLoaded();
+					foreach (var m in a.TreeNode.DataChildren.OfType<ModuleDocumentNode>()) {
+						if (m.Document.ModuleDef == mod)
+							return m;
+					}
+				}
 			}
 
 			return null;
+		}
+
+		static IEnumerable<AssemblyDocumentNode> GetAllBundleAssemblies(DocumentTreeNodeData bundleNode) {
+			bundleNode.TreeNode.EnsureChildrenLoaded();
+			foreach (var a in bundleNode.TreeNode.DataChildren.OfType<AssemblyDocumentNode>()) {
+				yield return a;
+			}
+			foreach (var b in bundleNode.TreeNode.DataChildren.OfType<BundleFolderNode>()) {
+				b.TreeNode.EnsureChildrenLoaded();
+				foreach (var a in GetAllBundleAssemblies(b))
+					yield return a;
+			}
 		}
 
 		public TypeNode? FindNode(TypeDef? td) {
@@ -498,7 +577,8 @@ namespace dnSpy.Documents.TreeView {
 				return null;
 
 			var types = new List<TypeDef>();
-			for (var t = td; t is not null; t = t.DeclaringType)
+			var seen = new HashSet<TypeDef>();
+			for (var t = td; t is not null && seen.Add(t); t = t.DeclaringType)
 				types.Add(t);
 			types.Reverse();
 
@@ -641,7 +721,7 @@ namespace dnSpy.Documents.TreeView {
 		}
 
 		public IEnumerable<ModuleDocumentNode> GetAllModuleNodes() {
-			foreach (var node in TopNodes) {
+			foreach (var node in GetTopAndNestedDocumentNodes()) {
 				if (node is ModuleDocumentNode modNode) {
 					yield return modNode;
 					continue;
@@ -653,6 +733,17 @@ namespace dnSpy.Documents.TreeView {
 						if (c is ModuleDocumentNode modNode2)
 							yield return modNode2;
 					}
+					continue;
+				}
+
+				if (node is BundleDocumentNode bundleNode) {
+					foreach (var a in GetAllBundleAssemblies(bundleNode)) {
+						a.TreeNode.EnsureChildrenLoaded();
+						foreach (var m in a.TreeNode.DataChildren.OfType<ModuleDocumentNode>()) {
+							yield return m;
+						}
+					}
+
 					continue;
 				}
 			}
@@ -691,6 +782,138 @@ namespace dnSpy.Documents.TreeView {
 				DsDocumentNode = documentNode;
 				Index = index;
 			}
+		}
+
+		void TreeView_PreviewMouseLeftButtonDown(object? sender, MouseButtonEventArgs e) {
+			dragSourceNode = null;
+			if (e.LeftButton != MouseButtonState.Pressed)
+				return;
+
+			var node = GetDocumentNode(e.OriginalSource);
+			if (node is null)
+				return;
+
+			if (!(node is FolderDocumentNode) && node.Document is not IDsDotNetDocument && node.Document is not DsBundleDocument)
+				return;
+
+			dragStartPoint = e.GetPosition(TreeView.UIObject);
+			dragSourceNode = node;
+		}
+
+		void TreeView_PreviewMouseMove(object? sender, MouseEventArgs e) {
+			if (dragSourceNode is null || e.LeftButton != MouseButtonState.Pressed)
+				return;
+
+			var position = e.GetPosition(TreeView.UIObject);
+			if (Math.Abs(position.X - dragStartPoint.X) < SystemParameters.MinimumHorizontalDragDistance &&
+				Math.Abs(position.Y - dragStartPoint.Y) < SystemParameters.MinimumVerticalDragDistance)
+				return;
+
+			var node = dragSourceNode;
+			dragSourceNode = null;
+			var data = new DataObject();
+			data.SetData(DocumentTreeViewConstants.DATAFORMAT_DSDOCUMENTNODE, node);
+			try {
+				DragDrop.DoDragDrop(TreeView.UIObject, data, DragDropEffects.Move);
+			}
+			catch (COMException) {
+			}
+		}
+
+		void TreeView_PreviewDragOver(object? sender, DragEventArgs e) {
+			var target = GetDocumentNode(e.OriginalSource);
+			var nodes = GetDraggedNodes(e).ToArray();
+
+			if (target is FolderDocumentNode folder) {
+				if (nodes.Length > 0 && nodes.All(a => FolderDocumentNodeImpl.CanMoveToFolder(a, folder))) {
+					e.Effects = DragDropEffects.Move;
+					e.Handled = true;
+				}
+				else if (nodes.Length > 0) {
+					e.Effects = DragDropEffects.None;
+					e.Handled = true;
+				}
+				return;
+			}
+
+			if (!IsOurDrag(e))
+				return;	// Root node drags, let the tree view handle reordering
+
+			if (target is null) {
+				// Dropping on the empty area below the root nodes moves the node back to the root.
+				e.Effects = DragDropEffects.Move;
+				e.Handled = true;
+				return;
+			}
+
+			e.Effects = DragDropEffects.None;
+			e.Handled = true;
+		}
+
+		void TreeView_PreviewDrop(object? sender, DragEventArgs e) {
+			var target = GetDocumentNode(e.OriginalSource);
+			var nodes = GetDraggedNodes(e).ToArray();
+			if (nodes.Length == 0)
+				return;
+
+			if (target is FolderDocumentNode folder) {
+				if (nodes.All(a => FolderDocumentNodeImpl.CanMoveToFolder(a, folder))) {
+					foreach (var node in nodes)
+						FolderDocumentNodeImpl.MoveToFolder(node, folder);
+					e.Effects = DragDropEffects.Move;
+					e.Handled = true;
+				}
+				else {
+					e.Effects = DragDropEffects.None;
+					e.Handled = true;
+				}
+				return;
+			}
+
+			if (!IsOurDrag(e))
+				return;	// Root node drags, let the tree view handle reordering
+
+			if (target is null) {
+				foreach (var node in nodes)
+					FolderDocumentNodeImpl.MoveToRoot(node);
+				e.Effects = DragDropEffects.Move;
+				e.Handled = true;
+			}
+			else {
+				e.Effects = DragDropEffects.None;
+				e.Handled = true;
+			}
+		}
+
+		static bool IsOurDrag(DragEventArgs e) =>
+			e.Data.GetDataPresent(DocumentTreeViewConstants.DATAFORMAT_DSDOCUMENTNODE);
+
+		IEnumerable<DsDocumentNode> GetDraggedNodes(DragEventArgs e) {
+			if (e.Data.GetDataPresent(DocumentTreeViewConstants.DATAFORMAT_DSDOCUMENTNODE)) {
+				if (e.Data.GetData(DocumentTreeViewConstants.DATAFORMAT_DSDOCUMENTNODE) is DsDocumentNode node)
+					yield return node;
+				yield break;
+			}
+
+			if (e.Data.GetDataPresent(DocumentTreeViewConstants.DATAFORMAT_COPIED_ROOT_NODES)) {
+				if (e.Data.GetData(DocumentTreeViewConstants.DATAFORMAT_COPIED_ROOT_NODES) is int[] indexes) {
+					var children = TreeView.Root.Children;
+					foreach (var index in indexes) {
+						if ((uint)index < (uint)children.Count && children[index].Data is DsDocumentNode node)
+							yield return node;
+					}
+				}
+			}
+		}
+
+		static DsDocumentNode? GetDocumentNode(object? obj) {
+			var depo = obj as DependencyObject;
+			while (depo is not null) {
+				if (depo is SharpTreeViewItem item)
+					return (item.Node as DsSharpTreeNode)?.TreeNodeImpl.Data as DsDocumentNode;
+				depo = UIUtilities.GetParent(depo);
+			}
+			return null;
 		}
 
 		void OnDropNodes(int index, int[] nodeIndexes) {

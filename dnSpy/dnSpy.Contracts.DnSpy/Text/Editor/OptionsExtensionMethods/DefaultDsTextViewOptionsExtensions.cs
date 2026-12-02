@@ -180,6 +180,17 @@ namespace dnSpy.Contracts.Text.Editor.OptionsExtensionMethods {
 		}
 
 		/// <summary>
+		/// Returns true if code folding is enabled
+		/// </summary>
+		/// <param name="options">Options</param>
+		/// <returns></returns>
+		public static bool IsCodeFoldingEnabled(this IEditorOptions options) {
+			if (options is null)
+				throw new ArgumentNullException(nameof(options));
+			return options.GetOptionValue(DefaultDsTextViewOptions.EnableCodeFoldingId);
+		}
+
+		/// <summary>
 		/// Gets the <see cref="BlockStructureLineKind"/> value
 		/// </summary>
 		/// <param name="options">Options</param>

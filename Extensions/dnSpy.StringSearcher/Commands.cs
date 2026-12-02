@@ -76,7 +76,7 @@ namespace dnSpy.StringSearcher {
 					return [];
 
 				return nodes.OfType<DocumentTreeNodeData>()
-					.SelectMany(n => n.GetModule()?.Assembly.Modules ?? [])
+					.SelectMany(n => n.GetModule()?.Assembly?.Modules ?? [])
 					.Distinct();
 			}
 		}
@@ -94,7 +94,7 @@ namespace dnSpy.StringSearcher {
 			protected override IEnumerable<ModuleDef> GetModules(IMenuItemContext context) {
 				return documentTabService.DocumentTreeView.TreeView.SelectedItems
 					.OfType<DocumentTreeNodeData>()
-					.SelectMany(n => n.GetModule()?.Assembly.Modules ?? [])
+					.SelectMany(n => n.GetModule()?.Assembly?.Modules ?? [])
 					.Distinct();
 			}
 		}

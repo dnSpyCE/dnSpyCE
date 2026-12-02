@@ -64,22 +64,44 @@ namespace dnSpy.Documents.TreeView {
 				if (mod is null)
 					continue;
 
-				foreach (var td in FindDerivedTypes(mod))
-					AddNode(new DerivedTypeNodeImpl(derivedTypesGroup, td));
+				try {
+					foreach (var td in FindDerivedTypes(mod))
+						AddNode(new DerivedTypeNodeImpl(derivedTypesGroup, td));
+				}
+				catch (OperationCanceledException) {
+					throw;
+				}
+				catch {
+					// Malformed metadata in one module must not crash the process.
+				}
 			}
 		}
 
 		IEnumerable<TypeDef> FindDerivedTypes(ModuleDef module) {
+			int counter = 0;
 			if (type.IsInterface) {
 				foreach (var td in module.GetTypes()) {
+					if ((++counter & 0xFF) == 0)
+						cancellationToken.ThrowIfCancellationRequested();
+					if (td is null)
+						continue;
 					foreach (var iface in td.Interfaces) {
-						if (new SigComparer().Equals(type, iface.Interface.GetScopeType()))
+						if (iface is null)
+							continue;
+						var ifaceType = iface.Interface;
+						if (ifaceType is null)
+							continue;
+						if (new SigComparer().Equals(type, ifaceType.GetScopeType()))
 							yield return td;
 					}
 				}
 			}
 			else {
 				foreach (var td in module.GetTypes()) {
+					if ((++counter & 0xFF) == 0)
+						cancellationToken.ThrowIfCancellationRequested();
+					if (td is null)
+						continue;
 					var bt = td.BaseType;
 					if (bt is not null && new SigComparer().Equals(type, bt.GetScopeType()))
 						yield return td;

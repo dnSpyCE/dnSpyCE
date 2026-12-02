@@ -34,11 +34,16 @@ namespace dnSpy.Commands {
 
 		public void Add(ICommandInfoProvider provider, object target) {
 			foreach (var t in provider.GetCommandShortcuts(target)) {
-				if (!dict.TryGetValue(t.KeyShortcut, out var list))
-					dict.Add(t.KeyShortcut, list = new List<ProviderAndCommand>());
+				var keyShortcut = t.KeyShortcut;
+				var settings = KeyShortcutSettingsService.Instance;
+				if (settings is not null && settings.TryGetShortcut(t.CommandInfo, out var overriddenShortcut))
+					keyShortcut = overriddenShortcut;
+
+				if (!dict.TryGetValue(keyShortcut, out var list))
+					dict.Add(keyShortcut, list = new List<ProviderAndCommand>());
 				list.Add(new ProviderAndCommand(provider, t.CommandInfo));
-				if (t.KeyShortcut.HasTwoKeyInputs)
-					twoKeyCombos.Add(t.KeyShortcut.KeyInput1);
+				if (keyShortcut.HasTwoKeyInputs)
+					twoKeyCombos.Add(keyShortcut.KeyInput1);
 			}
 		}
 
