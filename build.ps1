@@ -76,6 +76,19 @@ function Build-SelfContainedNet {
 	$outdir = "$net_baseoutput\$net_tfm\$rid"
 	$publishDir = "$outdir\publish"
 
+	# Build the ILSpy 11 extension for the non-RID output first. A publish-only run writes
+	# its assemblies into the RID subfolder, so the plain Extensions\ILSpy11 folder would
+	# be incomplete and the copied extension would be missing its main assembly.
+	$ilspy11Proj = "Extensions\ILSpy.Decompiler\dnSpy.Decompiler.ILSpy11\dnSpy.Decompiler.ILSpy11.csproj"
+	if ($NoMsbuild) {
+		dotnet build -v:m -c $configuration -f $net_tfm $ilspy11Proj
+		if ($LASTEXITCODE) { exit $LASTEXITCODE }
+	}
+	else {
+		msbuild -v:m -m -restore -t:Build -p:Configuration=$configuration -p:TargetFramework=$net_tfm $ilspy11Proj
+		if ($LASTEXITCODE) { exit $LASTEXITCODE }
+	}
+
 	if ($NoMsbuild) {
 		dotnet publish -v:m -c $configuration -f $net_tfm -r $rid --self-contained
 		if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -102,11 +115,13 @@ function Build-SelfContainedNet {
 	# The ILSpy 11 extension writes to the framework output folder (not the publish folder),
 	# so copy it next to the other extensions, i.e. bin\Extensions\ILSpy11
 	$ilspy11Src = "$net_baseoutput\$net_tfm\Extensions\ILSpy11"
-	if (Test-Path $ilspy11Src) {
-		$ilspy11Dst = "$publishDir\bin\Extensions\ILSpy11"
-		New-Item -ItemType Directory -Path $ilspy11Dst -Force > $null
-		Get-ChildItem $ilspy11Src -File | Copy-Item -Destination $ilspy11Dst -Force
+	if (!(Test-Path "$ilspy11Src\dnSpy.Decompiler.ILSpy11.x.dll")) {
+		Write-Error "ILSpy 11 extension assembly not found: $ilspy11Src\dnSpy.Decompiler.ILSpy11.x.dll"
+		exit 1
 	}
+	$ilspy11Dst = "$publishDir\bin\Extensions\ILSpy11"
+	New-Item -ItemType Directory -Path $ilspy11Dst -Force > $null
+	Get-ChildItem $ilspy11Src -File | Copy-Item -Destination $ilspy11Dst -Force
 }
 
 $buildNetFramework  = $buildtfm -eq 'all' -or $buildtfm -eq 'netframework'
