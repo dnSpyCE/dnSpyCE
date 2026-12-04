@@ -98,6 +98,15 @@ function Build-SelfContainedNet {
 		& $apphostpatcher_dir\bin\$configuration\$netframework_tfm\AppHostPatcher.exe $publishDir\$exe -d bin
 		if ($LASTEXITCODE) { exit $LASTEXITCODE }
 	}
+
+	# The ILSpy 11 extension writes to the framework output folder (not the publish folder),
+	# so copy it next to the other extensions, i.e. bin\Extensions\ILSpy11
+	$ilspy11Src = "$net_baseoutput\$net_tfm\Extensions\ILSpy11"
+	if (Test-Path $ilspy11Src) {
+		$ilspy11Dst = "$publishDir\bin\Extensions\ILSpy11"
+		New-Item -ItemType Directory -Path $ilspy11Dst -Force > $null
+		Get-ChildItem $ilspy11Src -File | Copy-Item -Destination $ilspy11Dst -Force
+	}
 }
 
 $buildNetFramework  = $buildtfm -eq 'all' -or $buildtfm -eq 'netframework'
